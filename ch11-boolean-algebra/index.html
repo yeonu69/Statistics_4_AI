@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11장 부울 대수 – 예제로 따라 하는 실험실</title>
+<meta name="description" content="이산수학 11장 부울 대수: 부울식 계산, 법칙과 진리표, 곱의 합, 카노우맵, 논리 회로, 전자레인지·전자투표기·가산기, 퍼셉트론까지 예제 순서 시뮬레이터">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#f4f8fb; --card:#fff; --ink:#1d2733; --mute:#5d6b7a; --line:#dbe5ee;
+  --pri:#1597c9; --pri2:#e3f4fb; --acc:#18a957; --acc2:#e5f7ec; --warn:#e2574c; --warn2:#fdeceb;
+  --gold:#f2a516; --gold2:#fff5dd; --vio:#7a5cd6;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+header{background:linear-gradient(120deg,#0f7fb0,#1fb0d8);color:#fff;padding:18px 16px 14px}
+header .ch{font-size:12px;letter-spacing:.18em;opacity:.85;font-weight:700}
+header h1{margin:4px 0 2px;font-size:21px;font-weight:900;line-height:1.3}
+header p{margin:0;font-size:13px;opacity:.92}
+.hdrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;max-width:1080px;margin:0 auto}
+.speed{font-size:12px;background:rgba(255,255,255,.18);padding:5px 9px;border-radius:999px}
+.speed select{font:inherit;border:0;border-radius:6px;padding:1px 4px;margin-left:4px}
+nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,60,90,.06)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px;max-width:1080px;margin:0 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button b{color:var(--pri);margin-right:4px;font-weight:700}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tabs button.on b{color:#fff}
+main{max-width:1080px;margin:0 auto;padding:14px 12px 60px}
+section.lab{display:none}
+section.lab.on{display:block}
+.lab h2{font-size:20px;margin:6px 0 4px;font-weight:900}
+.lab h2 .no{display:inline-block;background:var(--pri);color:#fff;border-radius:7px;font-size:13px;padding:2px 8px;margin-right:6px;vertical-align:3px}
+.goal{background:var(--pri2);border-left:4px solid var(--pri);border-radius:8px;padding:9px 12px;font-size:13.5px;margin:8px 0 14px;color:#174a60}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,60,90,.04)}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.card h3 .tag{font-size:11.5px;font-weight:700;background:var(--gold2);color:#9a6500;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.card .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 10px;font-size:13.5px}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=number]{width:58px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:7px}
+.ctl select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:var(--pri2);border-color:transparent;color:#0f6f96}
+.btn:disabled{opacity:.4;cursor:default}
+.stepper{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.stepbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stepbar .cnt{font-family:var(--mono);font-size:12.5px;color:var(--mute);min-width:64px;text-align:center}
+.stepper input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--pri)}
+.msg{background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px;min-height:44px}
+.msg b{color:#0f6f96}
+.msg .eq{font-family:var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;white-space:nowrap}
+.big{font-size:22px;font-weight:900;color:var(--pri)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;scroll-margin-top:70px}
+.vcard.hl{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold2)}
+.vcard video{width:100%;aspect-ratio:9/16;background:#000;border-radius:9px;display:block;object-fit:contain}
+.vcard .vs{font-size:11.5px;font-weight:700;background:var(--pri2);color:var(--pri);border-radius:5px;padding:1px 7px;align-self:flex-start}
+.vcard .vt{font-weight:700;font-size:14.5px;line-height:1.4}
+.vcard .vd{font-size:12.5px;color:var(--mute)}
+.vcard .vgo{font-size:12.5px;font-weight:700;color:var(--pri);cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit}
+.vin{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,220px));gap:12px;margin-bottom:14px}
+.vin-h{font-size:13.5px;font-weight:700;margin:0 0 6px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+svg{display:block;max-width:100%;height:auto}
+table.t{border-collapse:collapse;font-size:13px;margin:0 auto}
+table.t th,table.t td{border:1px solid var(--line);padding:4px 7px;text-align:center;min-width:34px}
+table.t th{background:#f1f6fa;color:var(--mute);font-weight:500}
+td.hit{background:var(--acc2);color:#0b7a3c;font-weight:700}
+td.cur{background:var(--gold2);outline:2px solid var(--gold);outline-offset:-2px;font-weight:700}
+td.dim{color:#b9c4cf}
+.slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.slot{width:74px;border:2px solid var(--line);border-radius:10px;text-align:center;padding:6px 0;background:#fff}
+.slot .k{font-size:11px;color:var(--mute)}
+.slot .v{font-size:22px;font-weight:900;color:#b9c4cf}
+.slot.on{border-color:var(--pri);background:var(--pri2)}
+.slot.on .v{color:var(--pri)}
+.slot.done .v{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-family:var(--mono);font-size:13px;border:1px solid var(--line);border-radius:7px;padding:3px 8px;background:#fff;cursor:pointer;user-select:none}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.ok{background:var(--acc2);border-color:var(--acc);color:#0b7a3c}
+.chip.new{background:var(--gold2);border-color:var(--gold)}
+.list{font-family:var(--mono);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px;max-height:220px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe}
+.list span{padding:1px 6px;border-radius:5px;background:#eef4f8}
+.list span.cur{background:var(--gold);color:#fff}
+.pas{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:max-content;padding:4px 8px}
+.pas .row{display:flex;gap:4px}
+.pas .c{width:38px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12.5px;background:#eef4f8;color:transparent;cursor:pointer;transition:.15s}
+.pas .c.v{color:var(--ink)}
+.pas .c.par{background:var(--acc2);outline:2px solid var(--acc);color:#0b7a3c;font-weight:700}
+.pas .c.cur{background:var(--gold);color:#fff;font-weight:700}
+.pas .rl{width:30px;font-size:11px;color:var(--mute);display:flex;align-items:center}
+.code{font-family:var(--mono);font-size:12.5px;background:#0f2533;color:#cfe7f3;border-radius:10px;padding:10px 0;overflow-x:auto}
+.code div{padding:1px 12px;white-space:pre}
+.code div.hl{background:#1f5a78;color:#fff}
+.stack{display:flex;flex-direction:column-reverse;gap:4px;min-height:60px}
+.frame{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:#fff}
+.frame.top{border-color:var(--pri);background:var(--pri2);font-weight:700}
+.frame.ret{border-color:var(--acc);background:var(--acc2)}
+.unfold{font-family:var(--mono);font-size:13px}
+.unfold div{padding:2px 6px;border-radius:5px}
+.unfold div.cur{background:var(--gold2)}
+.unfold .val{color:var(--acc);font-weight:700}
+.kpi{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.kpi div{background:#f7fafc;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--mute)}
+.kpi b{display:block;font-size:17px;color:var(--ink);font-family:var(--mono)}
+.quiz{background:var(--gold2);border:1px solid #f3d793;border-radius:12px;padding:12px;margin-top:4px}
+.quiz .q{font-weight:700;font-size:14px;margin-bottom:6px}
+.quiz input{font:inherit;padding:5px 8px;border:1px solid #e3c779;border-radius:7px;width:120px}
+.quiz .res{margin-left:6px;font-size:13.5px;font-weight:700}
+.quiz .res.ok{color:var(--acc)}.quiz .res.no{color:var(--warn)}
+.bars .r{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.bars .w{width:74px;font-family:var(--mono)}
+.bars .bg{flex:1;background:#eef4f8;border-radius:6px;height:20px;position:relative;overflow:hidden}
+.bars .fg{position:absolute;inset:0 auto 0 0;background:var(--pri);border-radius:6px;transition:width .3s}
+.bars .r.win .fg{background:var(--acc)}
+.bars .p{width:50px;text-align:right;font-family:var(--mono);font-size:12.5px}
+.sentence{font-size:19px;font-weight:700;margin:8px 0;padding:10px 12px;background:#f7fafc;border-radius:10px;border:1px solid var(--line)}
+.sentence .nw{color:var(--acc);border-bottom:3px solid var(--acc)}
+.holes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.hole{width:78px;min-height:84px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:4px;display:flex;flex-direction:column;align-items:center}
+.hole .lab{font-size:11px;color:var(--mute)}
+.hole .bd{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;font-size:20px;line-height:1.1}
+.hole.dup{border-color:var(--warn);background:var(--warn2)}
+.hole.last{border-color:var(--gold);background:var(--gold2)}
+.note{font-size:12.5px;color:var(--mute)}
+.fx{font-family:var(--mono);font-size:13.5px;background:#f7fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:10px 0 30px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:#fff;padding:5px 11px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--pri);color:#fff}
+
+.exin{font:inherit;font-family:var(--mono);font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:200px;max-width:100%;background:#fff;color:var(--ink)}
+.op{font-size:18px;font-weight:700;color:var(--mute)}
+.lbl{font-family:var(--mono);font-weight:700;font-size:14px;white-space:nowrap}
+.derv{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-family:var(--mono);font-size:16px}
+.derv .dl{display:grid;grid-template-columns:22px minmax(0,auto) auto auto;gap:6px 12px;align-items:baseline;padding:4px 8px;border-radius:8px;justify-content:start}
+.derv .dl.cur{background:var(--gold2)}
+.derv .eqs{color:var(--mute);text-align:right}
+.derv .ex{font-weight:700;overflow-wrap:anywhere}
+.derv .law{font-family:var(--sans,inherit);font-size:13px;color:#0d6d93}
+.derv .okm{font-family:var(--sans,inherit);font-size:12px;color:#0b7a3c}
+.err{color:var(--warn);font-weight:700}
+.okc{color:#0b7a3c}.bad{color:var(--warn)}
+table.t.tt td,table.t.tt th{text-align:center;font-family:var(--mono);font-size:13px;padding:4px 8px}
+table.t.tt tr.cur td{background:var(--gold2)}
+table.t.tt td.one{color:#0d6d93;font-weight:700}
+table.t.tt .fcol{background:#eef7fb}
+table.t.tt tr.cur td.fcol{background:#ffe9b8}
+table.t.tt td.clk{cursor:pointer;text-decoration:underline dotted}
+table.t.tt td.clk:hover{background:var(--pri2)}
+table.t.tt td.pick{background:var(--acc2);color:#0b7a3c;font-weight:700}
+table.t.tt tr.hitrow td{background:#eefaf3}
+table.t.mini td,table.t.mini th{font-size:12.5px;padding:3px 7px}
+.sop{font-family:var(--mono);font-size:17px;padding:10px 12px;background:#f6f9fb;border:1px solid var(--line);border-radius:10px;line-height:1.9;overflow-wrap:anywhere}
+.sop .term{background:var(--acc2);color:#0b7a3c;border-radius:5px;padding:1px 5px;font-weight:700}
+.tg{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--mute);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tg.on{background:#fff5dd;border-color:#e08a00;color:#9a5a00}
+.tg:focus-visible,.bit:focus-visible,.voter:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.voters{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.voter{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:110px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
+.voter.yes{border-color:#18a957;background:var(--acc2)}.voter.yes span{color:#0b7a3c;font-weight:700}
+.voter.no{border-color:#e2574c;background:var(--warn2)}.voter.no span{color:var(--warn);font-weight:700}
+.verdict-box{font-size:20px;text-align:center;padding:12px;border-radius:12px;margin-bottom:10px}
+.verdict-box.ok{background:var(--acc2);color:#0b7a3c}.verdict-box.no{background:var(--warn2);color:var(--warn)}
+.bitrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.bitrow .lbl{min-width:70px}
+.bitrow>span:not(.lbl){display:flex;gap:4px;flex-wrap:wrap}
+.bit{font:inherit;width:44px;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:3px 0;font-family:var(--mono)}
+.bit b{font-size:17px}.bit small{font-size:10.5px;color:var(--mute)}
+.bit.on{border-color:#e08a00;background:#fff5dd}
+.bit.ro{cursor:default;border-style:dashed}
+svg{max-width:100%;height:auto}
+.scroll svg{max-width:none}
+.spin{transform-origin:118px 116px;animation:spin 2.4s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.grid2>*{min-width:0}
+.ctl select{max-width:100%}
+.ctl label{max-width:100%}
+.msg{overflow-wrap:anywhere}
+#e1svg,#e1sw{max-width:380px;display:block}
+#f1mw{max-width:360px;display:block;margin:0 auto}
+#g1plot{max-width:340px;display:block;margin:0 auto}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="hdrow">
+    <div>
+      <div class="ch">DISCRETE MATHEMATICS · CHAPTER 11</div>
+      <h1>부울 대수<br>예제로 따라 하는 실험실</h1>
+      <p>교재 예제 순서대로 식을 계산하고, 진리표·카노우맵으로 간단히 하고, 직접 논리 회로를 켜 보며 생활과 인공지능 속 쓰임까지 확인합니다 · <a href="/" style="color:#fff">강의 실습실로</a></p>
+    </div>
+    <div class="speed">자동 재생 속도
+      <select id="speed"><option value="1400">느리게</option><option value="800" selected>보통</option><option value="350">빠르게</option><option value="90">매우 빠르게</option></select>
+    </div>
+  </div>
+</header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main id="main">
+
+<!-- ========== 11.1 ========== -->
+<section class="lab" id="m1">
+  <h2><span class="no">11.1</span>부울식</h2>
+  <div class="goal">부울식은 0과 1 두 값만 쓰고, 연산은 <b>+ (OR, 논리합)</b>, <b>· (AND, 논리곱)</b>, <b>′ (NOT, 보수)</b> 세 가지뿐입니다. 계산 순서는 <span class="eq">′ → · → +</span>. 두 식의 진리표가 같으면 두 식은 <b>동치</b>이고, 표 11.1의 법칙으로 식을 바꿔 쓸 수 있습니다.</div>
+
+  <div class="card">
+    <h3>부울식의 값 구하기<span class="tag">기본 연산 · 예제 11-1</span></h3>
+    <p class="sub">0과 1로 된 부울식을 넣으면 우선순위(′ → · → +)대로 한 단계씩 계산합니다. 각 단계에서 이번에 계산한 연산이 무엇인지 함께 보여 줍니다. ′는 키보드의 작은따옴표(')로 입력하세요.</p>
+    <div class="grid2">
+      <div>
+        <div class="ctl"><span class="note">예시</span>
+          <button class="btn ghost" data-b1="0·1+1·1+0'·1'">본문 예</button><button class="btn ghost" data-b1="0+1'">예제 11-1 (1)</button><button class="btn ghost" data-b1="0·0+1'·0">(2)</button><button class="btn ghost" data-b1="(1+0')·1">(3)</button><button class="btn ghost" data-b1="(1·0+0·1)'+0'·0'">(4)</button></div>
+        <div class="ctl"><input id="b1in" class="exin" value="0·1+1·1+0'·1'" aria-label="부울식"><button class="btn pri" id="b1go">계산하기</button></div>
+        <div class="derv" id="b1box"></div>
+      </div>
+      <div>
+        <div class="note">기본 연산표</div>
+        <table class="t mini"><tr><th>+ (OR)</th><th>· (AND)</th><th>′ (NOT)</th></tr>
+          <tr><td>0+0 = 0</td><td>0·0 = 0</td><td>0′ = 1</td></tr><tr><td>0+1 = 1</td><td>0·1 = 0</td><td>1′ = 0</td></tr>
+          <tr><td>1+0 = 1</td><td>1·0 = 0</td><td></td></tr><tr><td>1+1 = 1</td><td>1·1 = 1</td><td></td></tr></table>
+        <p class="note">여기서 잠깐: · = AND, + = OR, ′ = NOT. 1+1은 2가 아니라 <b>1</b>입니다(“참 또는 참”은 참).</p>
+      </div>
+    </div>
+    <div class="stepper" id="b1st"></div>
+  </div>
+
+  <div class="card">
+    <h3>부울식의 법칙과 동치: 진리표로 확인<span class="tag">정의 11-1 · 표 11.1 · 예제 11-4</span></h3>
+    <p class="sub">두 식의 진리표가 모든 행에서 같으면 동치입니다. 법칙을 고르거나 두 식을 직접 써 보세요. [다음 ▶]을 누르면 진리표를 한 행씩 채우며 비교합니다.</p>
+    <div class="ctl"><label>법칙 <select id="b2law"></select></label></div>
+    <div class="ctl"><label>f₁ <input id="b2f1" class="exin" value="x+yz"></label><span class="op">=?</span><label>f₂ <input id="b2f2" class="exin" value="(x+y)(x+z)"></label><button class="btn pri" id="b2go">비교하기</button></div>
+    <div class="scroll" id="b2tbl"></div>
+    <div class="stepper" id="b2st"></div>
+  </div>
+
+  <div class="card">
+    <h3>법칙으로 식을 간단히 하기<span class="tag">예제 11-2 · 11-3</span></h3>
+    <p class="sub">법칙을 한 번씩 적용할 때마다 식이 바뀌어도 진리표는 그대로인지 자동으로 확인합니다(✓).</p>
+    <div class="ctl"><span class="note">예제</span><button class="btn ghost" data-b3="e2">예제 11-2</button><button class="btn ghost" data-b3="e3a">예제 11-3 (1)</button><button class="btn ghost" data-b3="e3b">예제 11-3 (2)</button></div>
+    <div class="note" id="b3q"></div>
+    <div class="derv" id="b3box"></div>
+    <div class="stepper" id="b3st"></div>
+  </div>
+  <div class="quiz" data-q="m1"></div>
+</section>
+
+<!-- ========== 11.2 ========== -->
+<section class="lab" id="m2">
+  <h2><span class="no">11.2</span>부울식의 표현</h2>
+  <div class="goal">변수가 n개면 0/1 조합은 2<sup>n</sup>가지이고, 각 조합에 대응하는 변수들의 곱이 <b>최소항</b>입니다(0이면 x′, 1이면 x). 진리표에서 값이 1인 행의 최소항을 모두 더하면 <b>곱의 합(SOP, 논리합 표준형)</b>이 되어, 어떤 부울 함수든 식으로 쓸 수 있습니다.</div>
+
+  <div class="card">
+    <h3>진리표에서 곱의 합 만들기<span class="tag">정의 11-2 · 예제 11-5, 11-6</span></h3>
+    <p class="sub">f 칸을 눌러 0과 1을 바꿔 보세요. [다음 ▶]을 누르면 한 행씩 살펴보며, f = 1인 행의 최소항을 식에 더합니다.</p>
+    <div class="ctl"><span class="note">예시</span><button class="btn ghost" data-c1="e5">예제 11-5</button><button class="btn ghost" data-c1="e6">예제 11-6</button><button class="btn ghost" data-c1="light">생활: 현관 자동 조명</button><button class="btn" id="c1clr">f 모두 0</button></div>
+    <div class="note" id="c1legend"></div>
+    <div class="grid2"><div class="scroll" id="c1tbl"></div><div><div class="sop" id="c1sop"></div><button class="btn acc" id="c1tok" style="margin-top:10px">이 함수를 카노우맵으로 간단히 하기 →</button></div></div>
+    <div class="stepper" id="c1st"></div>
+  </div>
+
+  <div class="card">
+    <h3>식 → 진리표 → 곱의 합<span class="tag">예제 11-7</span></h3>
+    <p class="sub">식을 넣으면 중간 단계 열까지 있는 진리표를 만들고, 1이 나오는 행의 최소항으로 곱의 합을 씁니다. 변수는 x, y, z, w처럼 알파벳 한 글자로 쓰세요.</p>
+    <div class="ctl"><span class="note">예제</span><button class="btn ghost" data-c2="x'+y">예제 11-7 (1)</button><button class="btn ghost" data-c2="(x+y)z'">예제 11-7 (2)</button><button class="btn ghost" data-c2="xy+z">xy + z</button></div>
+    <div class="ctl"><label>f = <input id="c2in" class="exin" value="x'+y"></label><button class="btn pri" id="c2go">진리표 만들기</button></div>
+    <div class="scroll" id="c2tbl"></div>
+    <div class="stepper" id="c2st"></div>
+  </div>
+  <div class="quiz" data-q="m2"></div>
+</section>
+
+<!-- ========== 11.3 ========== -->
+<section class="lab" id="m3">
+  <h2><span class="no">11.3</span>부울 함수의 간소화</h2>
+  <div class="goal">같은 결과를 더 적은 변수와 연산으로 쓰는 것이 <b>간소화</b>입니다. 법칙으로도 할 수 있지만 과정이 복잡해서, 최소항을 표로 그린 <b>카노우맵</b>에서 이웃한 1을 2, 4, 8개씩 묶는 방법이 효과적입니다. 이웃한 칸은 변수 하나만 다르도록 00, 01, <b>11</b>, 10 순서로 놓고, 양 끝 칸도 서로 이웃입니다.</div>
+
+  <div class="card">
+    <h3>부울식의 법칙으로 간소화<span class="tag">예제 11-8</span></h3>
+    <p class="sub">f(x, y, z) = x′y′z′ + x′yz′ + xy′z′ + xyz′를 법칙으로 줄입니다. 아래 카노우맵 실험실의 [예제 11-8]과 결과를 비교해 보세요.</p>
+    <div class="derv" id="d1box"></div>
+    <div class="stepper" id="d1st"></div>
+  </div>
+
+  <div class="card">
+    <h3>카노우맵 실험실<span class="tag">정의 11-3 · 그림 11.1 ~ 11.6 · 예제 11-9 ~ 11-13</span></h3>
+    <p class="sub">칸을 눌러 1을 넣거나 빼 보세요. [다음 ▶]을 누르면 가장 큰 묶음부터 하나씩 묶고, 묶음 안에서 값이 바뀌는 변수가 사라지는 과정을 보여 줍니다. 네 변수 카노우맵(예제 11-12, 11-13)은 교재에서 선택 내용입니다.</p>
+    <div class="ctl"><label>변수 개수 <select id="d2n"><option>2</option><option selected>3</option><option>4</option></select></label><button class="btn" id="d2clr">모두 지우기</button><button class="btn" id="d2all">모두 1</button></div>
+    <div class="ctl"><span class="note">예시</span>
+      <button class="btn ghost" data-d2="2|0,1,2">그림 11.2</button><button class="btn ghost" data-d2="2|0,3">그림 11.3 (1)</button><button class="btn ghost" data-d2="2|1,3">예제 11-9 (1)</button><button class="btn ghost" data-d2="2|1,2,3">예제 11-9 (2)</button>
+      <button class="btn ghost" data-d2="3|0,2,4,6">예제 11-8 · 그림 11.5</button><button class="btn ghost" data-d2="3|1,2,3,5,7">예제 11-10</button><button class="btn ghost" data-d2="3|0,1,2,3">예제 11-11</button><button class="btn ghost" data-d2="3|1,3,6,7">예제 11-16</button>
+      <button class="btn ghost" data-d2="4|0,2,5,7,8,10,13,15">예제 11-12</button><button class="btn ghost" data-d2="4|9,11,12,13,15">예제 11-13</button></div>
+    <div class="grid2"><div class="scroll"><svg id="d2svg"></svg></div><div><div class="sop" id="d2expr"></div><div class="msg" id="d2side" style="margin-top:8px"></div></div></div>
+    <div class="stepper" id="d2st"></div>
+  </div>
+  <div class="quiz" data-q="m3"></div>
+</section>
+
+<!-- ========== 11.4 ========== -->
+<section class="lab" id="m4">
+  <h2><span class="no">11.4</span>논리 회로 설계</h2>
+  <div class="goal">입력은 부울 변수, 출력은 부울 함수, 연산자는 <b>게이트</b>입니다. 1은 스위치가 연결된(on) 상태, 0은 끊긴(off) 상태. AND는 스위치를 <b>직렬</b>, OR는 <b>병렬</b>로 이은 회로와 같습니다. AND·OR·NOT만으로 모든 회로를 만들 수 있고(완전성), 회로를 만들기 전에 식을 먼저 간소화하면 게이트 수가 줄어듭니다.</div>
+
+  <div class="card">
+    <h3>게이트 실험실<span class="tag">그림 11.7 ~ 11.9 · 표 11.2</span></h3>
+    <p class="sub">게이트를 고르고 입력 스위치 A, B를 눌러 켜고 꺼 보세요. 진리표에서 지금 입력에 해당하는 행이 표시되고, 아래에는 같은 일을 하는 스위치 회로와 생활 속 예가 나옵니다.</p>
+    <div class="ctl"><span class="seg" id="e1g"><button data-v="and" class="on">AND</button><button data-v="or">OR</button><button data-v="not">NOT</button><button data-v="nand">NAND</button><button data-v="nor">NOR</button><button data-v="xor">XOR</button><button data-v="xnor">XNOR</button></span></div>
+    <div class="ctl"><button class="tg" id="e1A">A = 0</button><button class="tg" id="e1B">B = 0</button></div>
+    <div class="grid2"><div><svg id="e1svg" viewBox="0 0 330 160"></svg><svg id="e1sw" viewBox="0 0 330 150"></svg></div><div><div id="e1tbl"></div><div class="msg" id="e1life"></div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>NAND 하나로 모든 회로 만들기 · 드 모르간 게이트<span class="tag">그림 11.10 · 논리함수의 완전성</span></h3>
+    <p class="sub">왼쪽 기본 회로와 오른쪽의 다른 표현이 모든 입력에서 같은 출력을 내는지 스위치를 바꿔 확인해 보세요. 반도체 칩은 만들기 쉬운 NAND를 많이 써서 다른 게이트를 대신합니다.</p>
+    <div class="ctl"><span class="seg" id="e2s"><button data-v="not" class="on">NOT = NAND</button><button data-v="and">AND = NAND 2개</button><button data-v="or">OR = NAND 3개</button><button data-v="dm1">(xy)′ = x′ + y′</button><button data-v="dm2">(x + y)′ = x′y′</button></span></div>
+    <div class="ctl" id="e2vars"></div>
+    <div class="grid2"><div><div class="note" id="e2Lt"></div><div class="scroll"><svg id="e2L"></svg></div></div><div><div class="note" id="e2Rt"></div><div class="scroll"><svg id="e2R"></svg></div></div></div>
+    <div class="msg" id="e2out"></div>
+  </div>
+
+  <div class="card">
+    <h3>부울식을 논리 회로로 그리기<span class="tag">예제 11-14 · 11-16 · 11-17</span></h3>
+    <p class="sub">식을 넣으면 회로를 그리고, 입력 스위치에 따라 전기가 흐르는 선(주황)과 출력 램프가 바뀝니다. [간소화한 회로와 비교]를 켜면 카노우맵으로 줄인 식의 회로와 게이트 수를 비교합니다.</p>
+    <div class="ctl"><span class="note">예제</span><button class="btn ghost" data-e3="yz">예제 11-14 (1)</button><button class="btn ghost" data-e3="xyz+x'yz">예제 11-14 (2)</button><button class="btn ghost" data-e3="x'y'z+x'yz+xyz+xyz'">예제 11-16</button><button class="btn ghost" data-e3="x'y(x+y')">예제 11-17</button><button class="btn ghost" data-e3="xy+xz+yz">전자투표기</button></div>
+    <div class="ctl"><label>f = <input id="e3in" class="exin" value="xyz+x'yz"></label><button class="btn pri" id="e3go">회로 그리기</button><label><input type="checkbox" id="e3cmp" checked> 간소화한 회로와 비교</label></div>
+    <div class="ctl" id="e3vars"></div>
+    <div class="scroll"><svg id="e3c"></svg></div>
+    <div id="e3cmpbox"><div class="note" id="e3c2t"></div><div class="scroll"><svg id="e3c2"></svg></div></div>
+    <div class="msg" id="e3out"></div>
+  </div>
+
+  <div class="card">
+    <h3>회로를 식으로 바꿔 간단히 하기<span class="tag">예제 11-17</span></h3>
+    <p class="sub">예제 11-17의 회로는 f(x, y) = x′y(x + y′)입니다. 법칙으로 정리하면 입력과 관계없이 항상 0이 나오는 회로라는 것을 알 수 있습니다. 위 카드의 [예제 11-17]에서 스위치를 바꿔 직접 확인해 보세요.</p>
+    <div class="derv" id="e4box"></div>
+    <div class="stepper" id="e4st"></div>
+  </div>
+  <div class="quiz" data-q="m4"></div>
+</section>
+
+<!-- ========== 11.5 ========== -->
+<section class="lab" id="m5">
+  <h2><span class="no">11.5</span>논리 회로의 응용</h2>
+  <div class="goal">TV, 냉장고, 엘리베이터처럼 회로가 들어간 제품은 모두 논리 회로를 씁니다. 교재의 세 가지 예 <b>전자레인지</b>(AND), <b>전자투표기</b>(AND + OR), <b>가산기</b>(XOR + AND + OR)를 직접 작동시켜 봅니다.</div>
+
+  <div class="card">
+    <h3>전자레인지: 세 조건이 모두 맞아야 작동<span class="tag">11.5 (1)</span></h3>
+    <p class="sub">문이 닫혀 있고(AND) 타이머가 맞춰져 있고(AND) 시작 버튼을 누르면 작동합니다. f = xyz. 버튼을 눌러 보세요.</p>
+    <div class="ctl"><button class="tg" id="f1x">x 문 닫힘: 아니오</button><button class="tg" id="f1y">y 타이머 설정: 아니오</button><button class="tg" id="f1z">z 시작 버튼: 안 누름</button></div>
+    <div class="grid2"><svg id="f1mw" viewBox="0 0 300 190"></svg><div><div class="scroll"><svg id="f1c"></svg></div><div class="msg" id="f1out"></div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>전자투표기: 3명 중 2명 이상 찬성이면 통과<span class="tag">11.5 (2) · 그림 11.12</span></h3>
+    <p class="sub">위원 카드를 눌러 찬성/반대를 바꿔 보세요. 두 명씩 묶은 AND 게이트 3개 중 하나라도 1이면 OR 게이트가 1을 냅니다. f = xy + xz + yz.</p>
+    <div class="voters" id="f2v"></div>
+    <div class="grid2"><div class="scroll"><svg id="f2c"></svg></div><div><div class="verdict-box" id="f2res"></div><div id="f2tbl"></div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>가산기: CPU가 덧셈하는 방법<span class="tag">11.5 (3) · 그림 11.13</span></h3>
+    <p class="sub">한 자리 이진수 x, y와 아래 자리에서 올라온 자리올림 c를 더하면 합 S = x ⊕ y ⊕ c, 자리올림 C = xy + c(x ⊕ y)가 나옵니다(전가산기). 입력을 바꿔 보세요.</p>
+    <div class="ctl"><button class="tg" id="f3x">x = 0</button><button class="tg" id="f3y">y = 0</button><button class="tg" id="f3c">c (올림 입력) = 0</button></div>
+    <div class="grid2"><div><div class="note">합 S</div><div class="scroll"><svg id="f3s"></svg></div><div class="note">자리올림 C</div><div class="scroll"><svg id="f3cc"></svg></div></div><div><div class="msg" id="f3out" style="margin-top:0"></div><div id="f3tbl"></div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>4비트 덧셈기: 전가산기를 이어 붙이기<span class="tag">ALU 속 가산기</span></h3>
+    <p class="sub">비트를 눌러 0~15 사이의 두 수를 만들어 보세요. 오른쪽(1의 자리) 전가산기의 자리올림이 왼쪽으로 차례로 전달되며 덧셈이 끝납니다. CPU는 이런 회로로 64자리도 한 번에 더합니다.</p>
+    <div class="bitrow"><span class="lbl">A</span><span id="f4a"></span><span class="lbl" id="f4ad"></span></div>
+    <div class="bitrow"><span class="lbl">B</span><span id="f4b"></span><span class="lbl" id="f4bd"></span></div>
+    <div class="scroll"><svg id="f4svg" viewBox="0 0 620 190" style="min-width:520px"></svg></div>
+    <div class="msg" id="f4out"></div>
+  </div>
+  <div class="quiz" data-q="m5"></div>
+</section>
+
+<!-- ========== 11.6 ========== -->
+<section class="lab" id="m6">
+  <h2><span class="no">11.6</span>논리 회로의 인공지능에의 응용</h2>
+  <div class="goal">인공신경망의 뉴런 하나(퍼셉트론)는 가중치를 바꾸면 AND·OR·NAND 같은 <b>논리 게이트</b>가 되고, 데이터를 보고 그 가중치를 <b>스스로 학습</b>합니다. 신경망 연산은 결국 논리 회로로 만든 GPU·NPU 칩에서 계산됩니다.</div>
+
+  <div class="card">
+    <h3>학습하는 논리 게이트: 퍼셉트론<span class="tag">신경망 · 딥러닝의 출발점</span></h3>
+    <p class="sub">퍼셉트론은 w₁x₁ + w₂x₂ + b &gt; 0 이면 1, 아니면 0을 냅니다. 목표 게이트를 고르고 슬라이더로 가중치를 맞추거나 [자동 학습]을 눌러 보세요. 직선 하나로 ●(1)와 ○(0)를 나누면 성공입니다. XOR는 왜 안 될까요?</p>
+    <div class="ctl"><span class="note">목표</span><span class="seg" id="g1t"><button data-v="and" class="on">AND</button><button data-v="or">OR</button><button data-v="nand">NAND</button><button data-v="nor">NOR</button><button data-v="xor">XOR</button></span></div>
+    <div class="ctl">
+      <label>w₁ <input type="range" id="g1w1" min="-2" max="2" step="0.1" value="0.3"> <b id="g1w1v"></b></label>
+      <label>w₂ <input type="range" id="g1w2" min="-2" max="2" step="0.1" value="-0.4"> <b id="g1w2v"></b></label>
+      <label>b <input type="range" id="g1b" min="-2" max="2" step="0.1" value="0.2"> <b id="g1bv"></b></label>
+      <button class="btn pri" id="g1learn">자동 학습</button><button class="btn" id="g1reset">처음 가중치</button></div>
+    <div class="grid2"><svg id="g1plot" viewBox="0 0 300 300"></svg><div><div id="g1tbl"></div><div class="msg" id="g1out"></div></div></div>
+    <div class="msg" id="g1xor" hidden></div>
+  </div>
+
+  <div class="card">
+    <h3>AI 칩은 XNOR 게이트로 곱셈을 한다<span class="tag">이진 신경망(BNN) · NPU</span></h3>
+    <p class="sub">값을 +1과 −1 두 가지로만 쓰는 이진 신경망에서는 곱셈 (±1)×(±1)이 <b>XNOR 게이트</b> 하나로 끝납니다(같으면 +1, 다르면 −1). 1의 개수 P를 세면 내적 = 2P − 8. 비트를 눌러 확인해 보세요.</p>
+    <div class="bitrow"><span class="lbl">입력 a</span><span id="g2a"></span></div>
+    <div class="bitrow"><span class="lbl">가중치 w</span><span id="g2w"></span></div>
+    <div class="bitrow"><span class="lbl">a XNOR w</span><span id="g2x"></span></div>
+    <div class="ctl"><button class="btn" id="g2rand">무작위로 바꾸기</button></div>
+    <div class="msg" id="g2out"></div>
+  </div>
+  <div class="quiz" data-q="m6"></div>
+</section>
+
+<!-- ========== 11.7 ========== -->
+<section class="lab" id="m7">
+  <h2><span class="no">11.7</span>부울 대수의 응용 분야와 인공지능</h2>
+  <div class="goal">부울 대수는 슈퍼컴퓨터부터 스마트폰·TV·냉장고까지 모든 디지털 기기의 바탕입니다. 전자레인지·시계의 숫자 표시창과, 검색창에서 조건을 걸러 내는 일도 부울 함수입니다.</div>
+
+  <div class="card">
+    <h3>숫자 표시창(7세그먼트)은 부울 함수 7개<span class="tag">디지털 가전 · 카노우맵 활용</span></h3>
+    <p class="sub">4비트 이진수(x y z w)를 넣으면 막대 a~g 가 각각 켜질지 꺼질지 정하는 부울 함수 7개가 숫자를 그립니다. 막대를 고르면 그 함수의 카노우맵과 간소화된 식이 나옵니다. 10~15는 쓰지 않는 입력이라 d(상관없음)로 두고 묶음에 활용합니다.</p>
+    <div class="grid2">
+      <div><div class="bitrow"><span class="lbl">입력</span><span id="h1b"></span><span class="lbl" id="h1d"></span></div><svg id="h1seg" viewBox="0 0 160 230" style="max-width:150px;display:block;margin:6px auto"></svg>
+        <div class="ctl" style="justify-content:center"><span class="seg" id="h1sel"><button data-v="0" class="on">a</button><button data-v="1">b</button><button data-v="2">c</button><button data-v="3">d</button><button data-v="4">e</button><button data-v="5">f</button><button data-v="6">g</button></span></div></div>
+      <div><div class="scroll"><svg id="h1km"></svg></div><div class="msg" id="h1out"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>부울 검색: 조건으로 걸러 내기<span class="tag">검색 엔진 · 추천 필터</span></h3>
+    <p class="sub">쇼핑몰·도서관 검색의 “그리고/또는/제외”는 AND·OR·NOT입니다. 노트북 10대(예시 데이터)를 조건식으로 걸러 보세요. 변수: <b>l</b> = 가벼움, <b>s</b> = 학생 할인, <b>r</b> = 램 16GB 이상, <b>g</b> = 그래픽카드.</p>
+    <div class="ctl"><span class="note">예시</span><button class="btn ghost" data-h2="lr">가볍고 램 16GB</button><button class="btn ghost" data-h2="g+r">그래픽카드 또는 램</button><button class="btn ghost" data-h2="s(l+g')">할인 중이면서 (가볍거나 그래픽카드 없음)</button><button class="btn ghost" data-h2="(lg)'">가볍고 그래픽카드인 것은 제외</button></div>
+    <div class="ctl"><label>조건 = <input id="h2q" class="exin" value="lr"></label><button class="btn pri" id="h2go">검색</button></div>
+    <div class="scroll" id="h2list"></div>
+    <div class="msg" id="h2out"></div>
+  </div>
+  <div class="quiz" data-q="m7"></div>
+</section>
+
+</main>
+<footer>이산수학 11장 실습용 · 강의자료(11장 부울 대수) 예제 기반 · 생활 예시와 노트북 목록은 설명을 위해 만든 값입니다</footer>
+
+<script>
+
+/* ---------- utilities ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+class Fr{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g}
+  add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)} sub(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){return new Fr(this.n*o.n,this.d*o.d)} v(){return this.n/this.d}
+  s(){return this.d===1?String(this.n):`${this.n}/${this.d}`}}
+const fact=n=>n<=1?1:n*fact(n-1);
+const P=(n,r)=>{let p=1;for(let i=0;i<r;i++)p*=n-i;return p};
+const C=(n,r)=>r<0||r>n?0:Math.round(P(n,r)/fact(r));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(id,a,b)=>{const el=$('#'+id);let v=parseInt(el.value)||a;v=clamp(v,a,b);el.value=v;return v};
+const speed=()=>+$('#speed').value;
+function sv(tag,a={},txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+function permsOf(arr,r){const out=[];const used=Array(arr.length).fill(false);const cur=[];
+  (function go(){if(cur.length===r){out.push(cur.slice());return}for(let i=0;i<arr.length;i++)if(!used[i]){used[i]=true;cur.push(arr[i]);go();cur.pop();used[i]=false}})();return out}
+function combsOf(arr,r){const out=[];(function go(s,cur){if(cur.length===r){out.push(cur.slice());return}for(let i=s;i<arr.length;i++){cur.push(arr[i]);go(i+1,cur);cur.pop()}})(0,[]);return out}
+function segInit(id,cb){const el=$('#'+id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',el).forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
+
+/* ---------- stepper ---------- */
+function Stepper(host,draw){
+  host.innerHTML=`<div class="stepbar"><button class="btn" data-a="first" title="처음">⏮ 처음</button><button class="btn" data-a="prev">◀ 이전</button><span class="cnt"></span><button class="btn pri" data-a="next">다음 ▶</button><button class="btn acc" data-a="play">▶ 자동</button><button class="btn" data-a="last" title="끝">끝 ⏭</button></div><input type="range" min="0" value="0"><div class="msg"></div>`;
+  const st={i:0,total:1,timer:null};
+  const cnt=$('.cnt',host),rng=$('input',host),msg=$('.msg',host),play=$('[data-a=play]',host);
+  function upd(){rng.max=st.total-1;rng.value=st.i;cnt.textContent=`단계 ${st.i} / ${st.total-1}`;
+    $('[data-a=prev]',host).disabled=st.i===0;$('[data-a=next]',host).disabled=st.i>=st.total-1;
+    msg.innerHTML=draw(st.i)||''}
+  function stop(){clearTimeout(st.timer);st.timer=null;play.textContent='▶ 자동'}
+  function tick(){if(st.i>=st.total-1){stop();return}st.i++;upd();st.timer=setTimeout(tick,speed())}
+  host.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+    if(a==='play'){if(st.timer){stop();return}if(st.i>=st.total-1)st.i=0;play.textContent='⏸ 정지';upd();st.timer=setTimeout(tick,speed());return}
+    stop();if(a==='first')st.i=0;if(a==='prev')st.i=Math.max(0,st.i-1);if(a==='next')st.i=Math.min(st.total-1,st.i+1);if(a==='last')st.i=st.total-1;upd()});
+  rng.addEventListener('input',()=>{stop();st.i=+rng.value;upd()});
+  return {reset(total,keep){stop();st.total=Math.max(1,total);st.i=keep?Math.min(st.i,st.total-1):0;upd()},redraw:upd,stop,get i(){return st.i}};
+}
+
+
+
+/* ---------- Boolean core ---------- */
+const VORD='xyzwpqrsabcdefghijklmnotuv';
+function tokenize(s){const t=[];s=String(s).replace(/\s+/g,'');for(const c of s){
+  if(/[a-zA-Z]/.test(c))t.push({k:'v',v:c});else if(c==='0'||c==='1')t.push({k:'c',v:+c});else if("'’′`".includes(c))t.push({k:"'"});
+  else if(c==='+'||c==='∨')t.push({k:'+'});else if('·*.∙⋅∧&'.includes(c))t.push({k:'·'});else if(c==='⊕'||c==='^')t.push({k:'⊕'});
+  else if(c==='(')t.push({k:'('});else if(c===')')t.push({k:')'});else throw new Error(`알 수 없는 기호 “${c}”가 있습니다`)}return t}
+function parse(s){const t=tokenize(s);if(!t.length)throw new Error('식을 입력해 주세요');let i=0;const pk=()=>t[i],nx=()=>t[i++];
+  function E(){const a=[X()];while(pk()&&pk().k==='+'){nx();a.push(X())}return a.length>1?{t:'or',k:a}:a[0]}
+  function X(){const a=[T()];while(pk()&&pk().k==='⊕'){nx();a.push(T())}return a.length>1?{t:'xor',k:a}:a[0]}
+  function T(){const a=[F()];while(pk()&&['·','v','c','('].includes(pk().k)){if(pk().k==='·')nx();a.push(F())}return a.length>1?{t:'and',k:a}:a[0]}
+  function F(){let p=P();while(pk()&&pk().k==="'"){nx();p={t:'not',a:p}}return p}
+  function P(){const k=nx();if(!k)throw new Error('식이 덜 끝났습니다');if(k.k==='v')return{t:'v',n:k.v};if(k.k==='c')return{t:'c',v:k.v};
+    if(k.k==='('){const e=E();const c=nx();if(!c||c.k!==')')throw new Error('닫는 괄호 ) 가 빠졌습니다');return{t:'par',a:e}}throw new Error('식의 모양이 올바르지 않습니다')}
+  const r=E();if(i<t.length)throw new Error('식의 모양이 올바르지 않습니다 (괄호나 기호를 확인해 주세요)');return r}
+function ev(n,env){switch(n.t){case 'v':return env[n.n]?1:0;case 'c':return n.v;case 'not':return 1-ev(n.a,env);case 'par':return ev(n.a,env);
+  case 'and':return n.k.every(k=>ev(k,env))?1:0;case 'or':return n.k.some(k=>ev(k,env))?1:0;case 'xor':return n.k.reduce((s,k)=>s^ev(k,env),0);
+  case 'nand':return n.k.every(k=>ev(k,env))?0:1;case 'nor':return n.k.some(k=>ev(k,env))?0:1;case 'xnor':return 1-n.k.reduce((s,k)=>s^ev(k,env),0)}}
+function varsOf(n,set=new Set()){if(n.t==='v')set.add(n.n);(n.k||[]).forEach(k=>varsOf(k,set));if(n.a)varsOf(n.a,set);return set}
+const sortV=a=>[...a].sort((p,q)=>{const i=VORD.indexOf(p.toLowerCase()),j=VORD.indexOf(q.toLowerCase());return(i-j)||p.localeCompare(q)});
+const envOf=(vs,m)=>Object.fromEntries(vs.map((v,i)=>[v,(m>>(vs.length-1-i))&1]));
+function str(n){switch(n.t){case 'v':return n.n;case 'c':return String(n.v);case 'not':return str(n.a)+'′';case 'par':return '('+str(n.a)+')';
+  case 'and':{const cc=k=>k.t==='c'||(k.t==='not'&&isC(k.a));return n.k.map((k,i)=>(i&&(cc(k)||cc(n.k[i-1]))?'·':'')+str(k)).join('')}
+  case 'or':return n.k.map(str).join(' + ');case 'xor':return n.k.map(str).join(' ⊕ ');
+  case 'nand':return '('+n.k.map(str).join('')+')′';case 'nor':return '('+n.k.map(str).join(' + ')+')′';case 'xnor':return '('+n.k.map(str).join(' ⊕ ')+')′'}}
+const pretty=s=>s.replace(/'/g,'′');
+/* step-by-step evaluation of a constant expression: ′ first, then ·, then + */
+const isC=n=>n.t==='c'||(n.t==='par'&&isC(n.a)),cv=n=>n.t==='c'?n.v:cv(n.a);
+const PRI={not:3,and:2,xor:1.5,or:1},PNAME={3:'′(NOT)',2:'·(AND)',1.5:'⊕(XOR)',1:'+(OR)'};
+function readyMax(n,m=0){if(n.t==='v'||n.t==='c')return m;const ks=n.k||[n.a];if(n.t!=='par'&&ks.every(isC))m=Math.max(m,PRI[n.t]);ks.forEach(k=>m=readyMax(k,m));return m}
+function stepOnce(n,p){if(n.t==='v'||n.t==='c')return n;if(n.t==='par'){const a=stepOnce(n.a,p);return a.t==='c'?a:{t:'par',a}}
+  const ks=n.k||[n.a];if(ks.every(isC)&&PRI[n.t]===p){const v=ks.map(cv);return{t:'c',v:n.t==='not'?1-v[0]:n.t==='and'?(v.every(x=>x)?1:0):n.t==='or'?(v.some(x=>x)?1:0):v.reduce((s,x)=>s^x,0)}}
+  if(n.t==='not')return{t:'not',a:stepOnce(n.a,p)};return{t:n.t,k:n.k.map(k=>stepOnce(k,p))}}
+function evalSteps(root){const out=[{s:str(root)}];let cur=root,g=0;while(!isC(cur)&&g++<40){const p=readyMax(cur);if(!p)break;cur=stepOnce(cur,p);if(isC(cur))cur={t:'c',v:cv(cur)};out.push({s:str(cur),p})}return out}
+/* truth tables */
+function subexprs(n,out=[]){if(n.t==='par')return subexprs(n.a,out);if(n.t==='v'||n.t==='c')return out;(n.k||[n.a]).forEach(k=>subexprs(k,out));out.push(n);return out}
+function ttable(roots){const vs=sortV(new Set(roots.flatMap(r=>[...varsOf(r)])));const cols=[],seen=new Set();
+  roots.forEach((r,ri)=>{subexprs(r).forEach(n=>{const s=str(n);if(!seen.has(s)){seen.add(s);cols.push({s,n})}});const rs=str(r.t==='par'?r.a:r);if(!seen.has(rs)){seen.add(rs);cols.push({s:rs,n:r})}});
+  roots.forEach((r,ri)=>{const rs=str(r.t==='par'?r.a:r);cols.forEach(c=>{if(c.s===rs)c.root=(c.root||[]).concat(ri)})});
+  const rows=[...Array(1<<vs.length).keys()].map(m=>{const env=envOf(vs,m);return{m,env,vals:cols.map(c=>ev(c.n,env))}});return{vs,cols,rows}}
+const mintermStr=(vs,m)=>vs.map((v,i)=>v+(((m>>(vs.length-1-i))&1)?'':'′')).join('');
+/* Quine–McCluskey with exact minimal cover */
+const popc=x=>{let c=0;while(x){c+=x&1;x>>=1}return c};
+function qm(nv,ones,dcs=[]){if(!ones.length)return{primes:[],cover:[]};const key=t=>t.v+':'+t.mask;let cur=[...new Set([...ones,...dcs])].map(m=>({v:m,mask:0}));const primes=[];
+  while(cur.length){const next=new Map(),used=new Set();for(let i=0;i<cur.length;i++)for(let j=i+1;j<cur.length;j++){const a=cur[i],b=cur[j];if(a.mask!==b.mask)continue;const d=a.v^b.v;if(d&&!(d&(d-1))){const t={v:a.v&~d,mask:a.mask|d};next.set(key(t),t);used.add(i);used.add(j)}}
+    cur.forEach((t,i)=>{if(!used.has(i)&&!primes.some(p=>key(p)===key(t)))primes.push(t)});cur=[...next.values()]}
+  const cov=(p,m)=>(m&~p.mask)===p.v,P=primes.filter(p=>ones.some(m=>cov(p,m))),lits=p=>nv-popc(p.mask);let best=null;
+  const ess=P.filter(p=>ones.some(m=>cov(p,m)&&P.filter(q=>cov(q,m)).length===1)),rest=P.filter(p=>!ess.includes(p)),left=ones.filter(m=>!ess.some(p=>cov(p,m)));
+  if(!left.length)best=ess;else{for(let size=1;size<=rest.length&&!best;size++){let bc=Infinity;combsOf(rest,size).forEach(ch=>{if(left.every(m=>ch.some(p=>cov(p,m)))){const c=ch.reduce((s,p)=>s+lits(p),0);if(c<bc){bc=c;best=[...ess,...ch]}}})}}
+  const comp=p=>nv-popc(p.mask)-popc(p.v),first=p=>{for(let i=nv-1;i>=0;i--)if(!(p.mask>>i&1))return nv-1-i;return nv};
+  return{primes:P,cover:(best||P).slice().sort((a,b)=>popc(b.mask)-popc(a.mask)||comp(a)-comp(b)||first(a)-first(b)||a.v-b.v),cov}}
+function termOf(p,names){const nv=names.length,s=names.map((v,i)=>{const bit=nv-1-i;if(p.mask>>bit&1)return '';return v+((p.v>>bit&1)?'':'′')}).join('');return s||'1'}
+const sopOf=(cover,names)=>cover.length?cover.map(p=>termOf(p,names)).join(' + '):'0';
+const litCount=s=>(s.match(/[a-zA-Z]/g)||[]).length;
+/* small helpers */
+function ttHTML(vs,fns,cur,o={}){let h=`<table class="t tt${o.cls?' '+o.cls:''}"><tr>${vs.map(v=>`<th>${o.vl?o.vl[v]||v:v}</th>`).join('')}${fns.map(f=>`<th class="fcol">${f.name}</th>`).join('')}</tr>`;
+  for(let m=0;m<1<<vs.length;m++){const env=envOf(vs,m);h+=`<tr class="${m===cur?'cur':''}">${vs.map(v=>`<td>${env[v]}</td>`).join('')}${fns.map(f=>{const x=f.f(env);return `<td class="fcol ${x?'one':''}">${x}</td>`}).join('')}</tr>`}return h+'</table>'}
+function toggles(host,vs,env,cb,lbl){host.innerHTML=vs.map(v=>`<button class="tg${env[v]?' on':''}" data-v="${v}">${lbl?lbl(v,env[v]):`${v} = ${env[v]}`}</button>`).join('');
+  host.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;env[b.dataset.v]^=1;toggles(host,vs,env,cb,lbl);cb()}}
+function tgBtn(el,get,set,lab,cb){const r=()=>{const v=get();el.classList.toggle('on',!!v);el.textContent=lab(v)};el.onclick=()=>{set(get()?0:1);r();cb()};r()}
+
+/* ---------- K-map ---------- */
+const GRAY2=[0,1,3,2],KCOL=['#1597c9','#e08a00','#18a957','#b04ad6','#e2574c','#0b9c9c','#7a6cff','#c58b00'];
+function kmapLayout(nv){if(nv===2)return{rv:['x'],cv:['y'],rows:[0,1],cols:[0,1],cb:1};if(nv===3)return{rv:['x'],cv:['y','z'],rows:[0,1],cols:GRAY2,cb:2};return{rv:['x','y'],cv:['z','w'],rows:GRAY2,cols:GRAY2,cb:2}}
+const bstr=(v,n)=>v.toString(2).padStart(n,'0');
+function kmapDraw(svg,nv,vals,groups,o={}){const L=kmapLayout(nv),CS=58,ox=66,oy=52,R=L.rows.length,Cn=L.cols.length,W=ox+Cn*CS+16,H=oy+R*CS+16;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML='';
+  svg.appendChild(sv('line',{x1:ox-40,y1:oy-38,x2:ox,y2:oy,stroke:'#9aa6b2'}));
+  svg.appendChild(sv('text',{x:ox-6,y:oy-30,'font-size':13,'font-style':'italic',fill:'#1d2733','text-anchor':'end'},L.cv.join('')));
+  svg.appendChild(sv('text',{x:ox-40,y:oy-6,'font-size':13,'font-style':'italic',fill:'#1d2733'},L.rv.join('')));
+  L.cols.forEach((c,j)=>svg.appendChild(sv('text',{x:ox+j*CS+CS/2,y:oy-10,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#5d6b7a'},bstr(c,L.cb))));
+  L.rows.forEach((r,i)=>svg.appendChild(sv('text',{x:ox-10,y:oy+i*CS+CS/2+5,'text-anchor':'end','font-size':13,'font-weight':700,fill:'#5d6b7a'},bstr(r,L.rv.length))));
+  const mOf=(i,j)=>(L.rows[i]<<L.cb)|L.cols[j];
+  for(let i=0;i<R;i++)for(let j=0;j<Cn;j++){const m=mOf(i,j),v=vals[m];const g=sv('g',{'data-m':m,style:o.click?'cursor:pointer':''});
+    g.appendChild(sv('rect',{x:ox+j*CS,y:oy+i*CS,width:CS,height:CS,fill:v===1?'#e3f4fb':v==='d'?'#f3f6f9':'#fff',stroke:'#9fc6da','stroke-width':1.2}));
+    if(o.names)g.appendChild(sv('text',{x:ox+j*CS+4,y:oy+i*CS+12,'font-size':9,fill:'#9aa6b2'},o.names(m)));
+    g.appendChild(sv('text',{x:ox+j*CS+CS/2,y:oy+i*CS+CS/2+7,'text-anchor':'middle','font-size':20,'font-weight':700,fill:v==='d'?'#9aa6b2':'#1d2733'},v===1?'1':v==='d'?'d':''));
+    if(o.mark===m)g.appendChild(sv('rect',{x:ox+j*CS+3,y:oy+i*CS+3,width:CS-6,height:CS-6,fill:'none',stroke:'#f2a516','stroke-width':3,rx:6}));svg.appendChild(g)}
+  const segs=(idx,len)=>{const s=[...new Set(idx)].sort((a,b)=>a-b);if(s[s.length-1]-s[0]===s.length-1)return[[s[0],s[s.length-1]]];const out=[];let st=s[0];for(let k=1;k<=s.length;k++){if(k===s.length||s[k]!==s[k-1]+1){out.push([st,s[k-1]]);st=s[k]}}return out};
+  groups.forEach((p,gi)=>{const cells=[];for(let i=0;i<R;i++)for(let j=0;j<Cn;j++){const m=mOf(i,j);if((m&~p.mask)===p.v)cells.push([i,j])}
+    const col=KCOL[gi%KCOL.length],ins=5+(gi%3)*4;segs(cells.map(c=>c[0]),R).forEach(([r0,r1])=>segs(cells.map(c=>c[1]),Cn).forEach(([c0,c1])=>{
+      svg.appendChild(sv('rect',{x:ox+c0*CS+ins,y:oy+r0*CS+ins,width:(c1-c0+1)*CS-2*ins,height:(r1-r0+1)*CS-2*ins,rx:16,fill:col,'fill-opacity':.12,stroke:col,'stroke-width':3,'pointer-events':'none'}))}))});
+  if(o.click)svg.onclick=e=>{const g=e.target.closest('[data-m]');if(g)o.click(+g.dataset.m)}}
+
+/* ---------- circuit drawing ---------- */
+function normC(n){if(n.t==='par')return normC(n.a);if(n.k)return{...n,k:n.k.map(normC)};if(n.a)return{...n,a:normC(n.a)};return{...n}}
+const GNAME={and:'AND',or:'OR',not:'NOT',xor:'XOR',nand:'NAND',nor:'NOR',xnor:'XNOR'};
+function gateShape(g,type,x,y,w,h,on){const fill=on?'#fff5dd':'#fff',st='#1d2733',bub=['not','nand','nor','xnor'].includes(type),bw=bub?w-9:w;
+  const base=type==='nand'?'and':type==='nor'?'or':type==='xnor'?'xor':type;let d;
+  if(base==='and')d=`M${x},${y} H${x+bw*0.45} A${bw*0.55},${h/2} 0 0 1 ${x+bw*0.45},${y+h} H${x} Z`;
+  else if(base==='or'||base==='xor'){const xx=base==='xor'?x+7:x;d=`M${xx},${y} Q${xx+bw*0.62},${y} ${x+bw},${y+h/2} Q${xx+bw*0.62},${y+h} ${xx},${y+h} Q${xx+bw*0.28},${y+h/2} ${xx},${y} Z`;
+    if(base==='xor')g.appendChild(sv('path',{d:`M${x},${y} Q${x+bw*0.28},${y+h/2} ${x},${y+h}`,fill:'none',stroke:st,'stroke-width':1.8}))}
+  else d=`M${x},${y} L${x+bw},${y+h/2} L${x},${y+h} Z`;
+  g.appendChild(sv('path',{d,fill,stroke:st,'stroke-width':1.8}));if(bub)g.appendChild(sv('circle',{cx:x+bw+4.5,cy:y+h/2,r:4.5,fill:'#fff',stroke:st,'stroke-width':1.8}))}
+const inOff=t=>({or:5,nor:5,xor:11,xnor:11}[t]||0);
+function circuit(svg,ast,env,o={}){const root=normC(ast);let row=0,gates=0;const cnt={};const RH=o.rh||30,COL=o.col||84,X0=o.x0||40,TOP=14;
+  (function lay(n){if(n.t==='v'||n.t==='c'){n.y=TOP+row*RH+RH/2;row++;n.h=0;return}const ks=n.k||[n.a];ks.forEach(lay);n.h=1+Math.max(...ks.map(k=>k.h));n.y=ks.reduce((s,k)=>s+k.y,0)/ks.length;gates++;cnt[n.t]=(cnt[n.t]||0)+1})(root);
+  const W=X0+root.h*COL+(o.outLabel?130:95),H=Math.max(TOP+row*RH+18,70);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML='';
+  const wl=sv('g'),gl=sv('g'),ll=sv('g');svg.append(wl,gl,ll);const GW=44;
+  const outX=n=>n.h===0?X0:X0+n.h*COL,val=n=>ev(n,env);
+  (function draw(n){if(n.t==='v'||n.t==='c'){const v=val(n);ll.appendChild(sv('text',{x:X0-8,y:n.y+4.5,'text-anchor':'end','font-size':13,'font-weight':700,fill:'#1d2733'},n.t==='v'?(o.labels&&o.labels[n.n]||n.n):String(n.v)));
+      ll.appendChild(sv('circle',{cx:X0,cy:n.y,r:3.5,fill:v?'#e08a00':'#9aa6b2'}));return}
+    const ks=n.k||[n.a],k=ks.length,gh=Math.max(30,k*15+8),gx=outX(n)-GW,gy=n.y-gh/2;
+    ks.forEach((c,i)=>{draw(c);const iy=gy+gh*(i+0.5)/k,ix=gx+inOff(n.t),v=val(c),mx=ix-12-(k>2?(i%2)*5:0);
+      wl.appendChild(sv('path',{d:`M${outX(c)+(c.h?0:0)},${c.y} H${mx} V${iy} H${ix}`,fill:'none',stroke:v?'#e08a00':'#b8c3cd','stroke-width':v?3:2}))});
+    const g=sv('g');gateShape(g,n.t,gx,gy,GW,gh,val(n));gl.appendChild(g);
+    if(o.tags!==false)gl.appendChild(sv('text',{x:gx+GW/2-4,y:gy+gh+11,'text-anchor':'middle','font-size':9,fill:'#9aa6b2'},GNAME[n.t]))})(root);
+  const rv=val(root),ox=outX(root),lx=ox+34;wl.appendChild(sv('line',{x1:ox,y1:root.y,x2:lx-12,y2:root.y,stroke:rv?'#e08a00':'#b8c3cd','stroke-width':rv?3:2}));
+  ll.appendChild(sv('circle',{cx:lx,cy:root.y,r:11,fill:rv?'#ffd43b':'#eef2f6',stroke:rv?'#e08a00':'#9aa6b2','stroke-width':2}));
+  ll.appendChild(sv('text',{x:lx+16,y:root.y+5,'font-size':13,'font-weight':700,fill:'#1d2733'},(o.outLabel||'f')+' = '+rv));
+  let lits=0;(function c(n){if(n.t==='v')lits++;(n.k||[]).forEach(c);if(n.a)c(n.a)})(root);return{gates,cnt,lits,out:rv}}
+const gateSummary=r=>`게이트 ${r.gates}개 (${Object.entries(r.cnt).map(([t,c])=>`${GNAME[t]} ${c}`).join(', ')}) · 입력 선 ${r.lits}개`;
+
+/* ---------- tabs ---------- */
+const LABS=[['m1','11.1','부울식'],['m2','11.2','부울식의 표현'],['m3','11.3','간소화·카노우맵'],['m4','11.4','논리 회로 설계'],['m5','11.5','회로의 응용'],['m6','11.6','AI 응용'],['m7','11.7','응용 분야']];
+$('#tabs').innerHTML=LABS.map(([id,n,t])=>`<button data-id="${id}"><b>${n}</b>${t}</button>`).join('');
+function show(id){if(!LABS.find(l=>l[0]===id))id='m1';$$('section.lab').forEach(s=>s.classList.toggle('on',s.id===id));$$('#tabs button').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);if(on)b.scrollIntoView({block:'nearest',inline:'center'})})}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;location.hash=b.dataset.id;show(b.dataset.id);window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const errBox=m=>`<span class="err">⚠ ${m}</span>`;
+
+/* derivation helper: lines [[expr, law]] */
+function Deriv(box,stEl,lines,endMsg){let asts,ok,vs;
+  function load(L,end){lines=L;endMsg=end;asts=lines.map(l=>parse(l[0]));vs=sortV(new Set(asts.flatMap(a=>[...varsOf(a)])));
+    ok=asts.map(a=>{for(let m=0;m<1<<vs.length;m++){const env=envOf(vs,m);if(ev(a,env)!==ev(asts[0],env))return false}return true});st.reset(lines.length)}
+  const st=Stepper(stEl,i=>{box.innerHTML=lines.slice(0,i+1).map((l,k)=>`<div class="dl${k===i?' cur':''}"><span class="eqs">${k?'=':(lines.lhs||'')}</span><span class="ex">${str(asts[k])}</span><span class="law">${k?l[1]:''}</span>${k?`<span class="okm">${ok[k]?'✓ 진리표 같음':'✗ 다름'}</span>`:''}</div>`).join('');
+    if(i===0)return '처음 식입니다. [다음 ▶]을 누르면 법칙을 하나씩 적용합니다.';if(i<lines.length-1)return `<b>${lines[i][1]}</b>을 적용했습니다.`;return endMsg});
+  load(lines,endMsg);return{load}}
+
+/* ========== 11.1 (A) evaluate ========== */
+(()=>{let steps=[];
+  function load(s){$('#b1in').value=pretty(s);try{const a=parse(s);if(varsOf(a).size){steps=null;st.reset(1);return}steps=evalSteps(a)}catch(e){steps={err:e.message}}st.reset(steps&&steps.length?steps.length:1)}
+  function draw(i){const box=$('#b1box');if(steps===null){box.innerHTML='';return errBox('이 칸에는 0과 1로만 된 식을 넣어 주세요. 변수가 있는 식은 아래 카드에서 진리표로 확인할 수 있습니다.')}
+    if(steps.err){box.innerHTML='';return errBox(steps.err)}
+    box.innerHTML=steps.slice(0,i+1).map((s,k)=>`<div class="dl${k===i?' cur':''}"><span class="eqs">${k?'=':''}</span><span class="ex">${s.s}</span><span class="law">${k?PNAME[s.p]+' 계산':''}</span></div>`).join('');
+    if(i===0)return '우선순위: <b>′ → · → +</b>. 괄호 안은 먼저 계산합니다. [다음 ▶]을 누르세요.';
+    if(i<steps.length-1)return `이번 단계: <b>${PNAME[steps[i].p]}</b> 연산을 모두 계산했습니다.`;
+    return `결과: <span class="big">${steps[i].s}</span>`}
+  const st=Stepper($('#b1st'),draw);$$('[data-b1]').forEach(b=>b.onclick=()=>load(b.dataset.b1));$('#b1go').onclick=()=>load($('#b1in').value);$('#b1in').onkeydown=e=>{if(e.key==='Enter')load(e.target.value)};load("0·1+1·1+0'·1'")})();
+
+/* ========== 11.1 (B) laws & equivalence ========== */
+(()=>{const LAWS=[['예제 11-4 · 분배 법칙(덧셈에 대한)','x+yz','(x+y)(x+z)'],['멱등 법칙','p·p','p'],['멱등 법칙 (+)','p+p','p'],['항등 법칙','p+0','p'],['교환 법칙','p+q','q+p'],['결합 법칙','p+(q+r)','(p+q)+r'],['분배 법칙','p(q+r)','pq+pr'],['흡수 법칙','p+pq','p'],['흡수 법칙 (·)','p(p+q)','p'],['역 법칙','p+p\'','1'],['역 법칙 (·)','pp\'','0'],['보 법칙','(p\')\'','p'],['우등 법칙','p+1','1'],['드 모르간의 법칙','(p+q)\'','p\'q\''],['드 모르간의 법칙 (·)','(pq)\'','p\'+q\''],['틀린 예: 동치가 아님','x+yz','(x+y)z']];
+  $('#b2law').innerHTML=LAWS.map((l,i)=>`<option value="${i}">${l[0]}: ${pretty(l[1])} = ${pretty(l[2])}</option>`).join('');
+  let T=null,err='';
+  function load(){err='';try{const a=parse($('#b2f1').value),b=parse($('#b2f2').value);T=ttable([a,b]);T.fa=a;T.fb=b}catch(e){T=null;err=e.message}st.reset(T?T.rows.length+2:1)}
+  function draw(i){if(!T){$('#b2tbl').innerHTML='';return errBox(err)}const{vs,cols,rows}=T,shown=Math.min(i,rows.length);
+    const ia=cols.findIndex(c=>c.root&&c.root.includes(0)),ib=cols.findIndex(c=>c.root&&c.root.includes(1));
+    let h=`<table class="t tt"><tr>${vs.map(v=>`<th>${v}</th>`).join('')}${cols.map((c,k)=>`<th class="${k===ia||k===ib?'fcol':''}">${c.s}</th>`).join('')}<th></th></tr>`;
+    rows.forEach((r,ri)=>{const vis=ri<shown,same=r.vals[ia]===r.vals[ib];h+=`<tr class="${ri===shown-1&&i<=rows.length?'cur':''}">${vs.map(v=>`<td>${r.env[v]}</td>`).join('')}${r.vals.map((x,k)=>`<td class="${k===ia||k===ib?'fcol':''}${vis&&x?' one':''}">${vis?x:''}</td>`).join('')}<td>${vis?(same?'<b class="okc">같음</b>':'<b class="bad">다름</b>'):''}</td></tr>`});
+    $('#b2tbl').innerHTML=h+'</table>';
+    if(i===0)return `f₁ = <b>${cols[ia].s}</b>, f₂ = <b>${cols[ib].s}</b>. 변수 ${vs.length}개 → ${rows.length}행. [다음 ▶] 또는 [끝 ⏭]을 누르세요.`;
+    if(i<=rows.length){const r=rows[i-1];return `${vs.map(v=>`${v}=${r.env[v]}`).join(', ')} 일 때 f₁ = ${r.vals[ia]}, f₂ = ${r.vals[ib]} → ${r.vals[ia]===r.vals[ib]?'같음':'<b class="bad">다름</b>'}`}
+    const diff=rows.filter(r=>r.vals[ia]!==r.vals[ib]).length;return diff?`<b class="bad">${diff}개 행에서 값이 다릅니다 → 동치가 아닙니다.</b>`:`모든 행에서 값이 같습니다 → <b>f₁ = f₂ (동치)</b>`}
+  const st=Stepper($('#b2st'),draw);$('#b2law').onchange=()=>{const l=LAWS[+$('#b2law').value];$('#b2f1').value=pretty(l[1]);$('#b2f2').value=pretty(l[2]);load()};
+  $('#b2go').onclick=load;load()})();
+
+/* ========== 11.1 (C) law derivations ========== */
+(()=>{const D={e2:{q:'예제 11-2: (p + q′)′r′ = p′qr′ 이 성립함을 살펴보자.',L:[["(p+q')'r'",''],["p'(q')'r'",'드 모르간의 법칙'],["p'qr'",'보 법칙']],end:'따라서 (p + q′)′r′ = p′qr′ 입니다.'},
+  e3a:{q:'예제 11-3 (1): x + xy 를 간단히 해 보자.',L:[['x+xy',''],['x1+xy','항등 법칙'],['x(1+y)','분배 법칙'],['x1','우등 법칙'],['x','항등 법칙']],end:'x + xy = <b>x</b> (흡수 법칙과 같은 결과)'},
+  e3b:{q:'예제 11-3 (2): wy + xy + wz + xz 를 간단히 해 보자.',L:[['wy+xy+wz+xz',''],['(w+x)y+(w+x)z','분배 법칙'],['(w+x)(y+z)','분배 법칙']],end:'곱의 합 4항 → <b>(w + x)(y + z)</b>. 연산 수가 줄었습니다.'}};
+  const d=Deriv($('#b3box'),$('#b3st'),D.e2.L,D.e2.end);$('#b3q').textContent=D.e2.q;
+  $$('[data-b3]').forEach(b=>b.onclick=()=>{const x=D[b.dataset.b3];$('#b3q').textContent=x.q;d.load(x.L,x.end)})})();
+
+/* ========== 11.2 (A) truth table → SOP ========== */
+let toKmap=null;
+(()=>{const vs=['x','y','z'];let f=Array(8).fill(0),legend='';
+  const PRE={e5:{ones:[5],lg:'예제 11-5: x = 1, y = 0, z = 1일 때만 f = 1'},e6:{ones:[1,4,6],lg:'예제 11-6의 진리표'},light:{ones:[1,3,5,6,7],lg:'x = 사람 감지, y = 어두움, z = 수동 스위치. “사람이 있고 어두우면, 또는 수동 스위치를 켜면” 조명이 켜짐 (f = 1)'}};
+  function load(k){f=Array(8).fill(0);PRE[k].ones.forEach(m=>f[m]=1);$('#c1legend').textContent=PRE[k].lg;st.reset(10)}
+  function draw(i){const cur=i>=1&&i<=8?i-1:-1,shown=Math.min(i,8);
+    let h=`<table class="t tt"><tr><th>x</th><th>y</th><th>z</th><th class="fcol">f</th><th>최소항</th></tr>`;
+    for(let m=0;m<8;m++){const e=envOf(vs,m),vis=m<shown;h+=`<tr class="${m===cur?'cur':''}"><td>${e.x}</td><td>${e.y}</td><td>${e.z}</td><td class="fcol ${f[m]?'one':''} clk" data-m="${m}" title="눌러서 0/1 바꾸기">${f[m]}</td><td class="${vis&&f[m]?'pick':''}">${mintermStr(vs,m)}</td></tr>`}
+    $('#c1tbl').innerHTML=h+'</table>';
+    const picked=[...Array(8).keys()].filter(m=>m<shown&&f[m]);$('#c1sop').innerHTML=`f(x, y, z) = ${picked.length?picked.map(m=>`<span class="term">${mintermStr(vs,m)}</span>`).join(' + '):(i>=9?'0':'…')}`;
+    if(i===0)return '최소항: 값이 1인 변수는 그대로, 0인 변수는 ′를 붙여 곱합니다. 예: x = 0, y = 1, z = 1 → x′yz. [다음 ▶]을 누르세요.';
+    if(i<=8){const e=envOf(vs,cur);return `${cur+1}번째 행 (x, y, z) = (${e.x}, ${e.y}, ${e.z}) → 최소항 <b>${mintermStr(vs,cur)}</b>, f = ${f[cur]} ${f[cur]?'→ 식에 더합니다.':'→ 건너뜁니다.'}`}
+    return `f = 1인 행 ${f.filter(x=>x).length}개의 최소항을 더한 <b>곱의 합(논리합 표준형)</b>이 완성됐습니다.`}
+  const st=Stepper($('#c1st'),draw);
+  $('#c1tbl').addEventListener('click',e=>{const td=e.target.closest('[data-m]');if(!td)return;f[+td.dataset.m]^=1;st.redraw()});
+  $$('[data-c1]').forEach(b=>b.onclick=()=>load(b.dataset.c1));$('#c1clr').onclick=()=>{f=Array(8).fill(0);$('#c1legend').textContent='f 칸을 눌러 1로 바꿔 보세요.';st.reset(10)};
+  $('#c1tok').onclick=()=>{toKmap&&toKmap(3,[...Array(8).keys()].filter(m=>f[m]));location.hash='m3'};load('e6')})();
+
+/* ========== 11.2 (B) expression → table → SOP ========== */
+(()=>{let T=null,err='';
+  function load(s){if(s!=null)$('#c2in').value=pretty(s);err='';try{T=ttable([parse($('#c2in').value)])}catch(e){T=null;err=e.message}st.reset(T?T.rows.length+2:1)}
+  function draw(i){if(!T){$('#c2tbl').innerHTML='';return errBox(err)}const{vs,cols,rows}=T,shown=Math.min(i,rows.length),fi=cols.length-1;
+    let h=`<table class="t tt"><tr>${vs.map(v=>`<th>${v}</th>`).join('')}${cols.map((c,k)=>`<th class="${k===fi?'fcol':''}">${c.s}</th>`).join('')}<th>최소항</th></tr>`;
+    rows.forEach((r,ri)=>{const vis=ri<shown;h+=`<tr class="${ri===shown-1&&i<=rows.length?'cur':''}">${vs.map(v=>`<td>${r.env[v]}</td>`).join('')}${r.vals.map((x,k)=>`<td class="${k===fi?'fcol':''}${vis&&x?' one':''}">${vis?x:''}</td>`).join('')}<td class="${vis&&r.vals[fi]?'pick':''}">${mintermStr(vs,r.m)}</td></tr>`});
+    $('#c2tbl').innerHTML=h+'</table>';
+    if(i===0)return `변수 ${vs.join(', ')} → ${rows.length}행. 가운데 열은 계산 중간 단계입니다.`;
+    if(i<=rows.length){const r=rows[i-1];return `${vs.map(v=>`${v}=${r.env[v]}`).join(', ')} → f = ${r.vals[fi]}${r.vals[fi]?` → 최소항 <b>${mintermStr(vs,r.m)}</b>`:''}`}
+    const ones=rows.filter(r=>r.vals[fi]);return `곱의 합: f = <b>${ones.length?ones.map(r=>mintermStr(vs,r.m)).join(' + '):'0'}</b>`}
+  const st=Stepper($('#c2st'),draw);$$('[data-c2]').forEach(b=>b.onclick=()=>load(b.dataset.c2));$('#c2go').onclick=()=>load();$('#c2in').onkeydown=e=>{if(e.key==='Enter')load()};load()})();
+
+/* ========== 11.3 (A) law simplification ========== */
+Deriv($('#d1box'),$('#d1st'),[["x'y'z'+x'yz'+xy'z'+xyz'",''],["x'z'(y'+y)+xz'(y'+y)",'분배 법칙'],["x'z'·1+xz'·1",'역 법칙'],["x'z'+xz'",'항등 법칙'],["(x'+x)z'",'분배 법칙'],["1·z'",'역 법칙'],["z'",'항등 법칙']],
+  '네 항이 <b>z′</b> 하나로 줄었습니다. 법칙을 어떤 순서로 쓸지 찾기가 어렵다는 점이 카노우맵을 쓰는 이유입니다.');
+
+/* ========== 11.3 (B) K-map lab ========== */
+(()=>{let nv=3,vals=Array(8).fill(0),res;const N=()=>['x','y','z','w'].slice(0,nv);
+  function setup(){const ones=vals.map((v,m)=>v===1?m:-1).filter(m=>m>=0);res=qm(nv,ones);res.ones=ones;st.reset(res.cover.length+2)}
+  function draw(i){const k=res.cover.length,show=res.cover.slice(0,Math.max(0,Math.min(i,k)));
+    kmapDraw($('#d2svg'),nv,vals,show,{click:m=>{vals[m]=vals[m]?0:1;setup()},names:m=>mintermStr(N(),m)});
+    const sop=sopOf(res.cover,N()),orig=res.ones.map(m=>mintermStr(N(),m));
+    $('#d2expr').innerHTML=`f = ${i>k?`<b>${sop}</b>`:show.length?show.map((p,g)=>`<span style="color:${KCOL[g%8]}">${termOf(p,N())}</span>`).join(' + ')+' + …':'…'}`;
+    $('#d2side').innerHTML=`최소항의 합: ${orig.length?orig.join(' + '):'0'}<br>항 ${orig.length}개 · 변수 ${orig.length*nv}번 → 간소화: 항 ${res.cover.length}개 · 변수 ${litCount(sop.replace(/[01]/g,''))}번<br><span class="note">회로로 만들면 게이트와 선이 그만큼 줄어듭니다 (11.4).</span>`;
+    if(i===0)return res.ones.length?`1이 들어간 칸 ${res.ones.length}개. 이웃한 1끼리 <b>2, 4, 8개</b>로 최대한 크게 묶습니다. 양 끝 칸${nv===4?'과 위아래 끝 칸':''}도 이웃입니다.`:'칸을 눌러 1을 넣어 보세요.';
+    if(i<=k){const p=res.cover[i-1],cells=[...Array(1<<nv).keys()].filter(m=>(m&~p.mask)===p.v),gone=N().filter((v,j)=>p.mask>>(nv-1-j)&1),kept=termOf(p,N());
+      return `묶음 ${i}: <b>${cells.length}칸</b> (${cells.map(m=>mintermStr(N(),m)).join(', ')}) → 묶음 안에서 값이 바뀌는 ${gone.length?gone.join(', '):'변수 없음'}${gone.length?'가 사라지고':''} <b>${kept}</b>${kept==='1'?' (모든 칸이 1)':''}`}
+    return `간소화 결과: <span class="big">f = ${sop}</span>`}
+  const st=Stepper($('#d2st'),draw);
+  function setN(n,ones){nv=n;$('#d2n').value=n;vals=Array(1<<n).fill(0);(ones||[]).forEach(m=>vals[m]=1);setup()}
+  toKmap=(n,ones)=>setN(n,ones);
+  $('#d2n').onchange=()=>setN(+$('#d2n').value,[]);$('#d2clr').onclick=()=>setN(nv,[]);$('#d2all').onclick=()=>setN(nv,[...Array(1<<nv).keys()]);
+  $$('[data-d2]').forEach(b=>b.onclick=()=>{const[n,o]=b.dataset.d2.split('|');setN(+n,o.split(',').map(Number))});setN(3,[1,2,3,5,7])})();
+
+/* ========== 11.4 (A) gate lab ========== */
+(()=>{let g='and',A=0,B=0;const F={and:(a,b)=>a&b,or:(a,b)=>a|b,not:a=>1-a,nand:(a,b)=>1-(a&b),nor:(a,b)=>1-(a|b),xor:(a,b)=>a^b,xnor:(a,b)=>1-(a^b)};
+  const EX={and:'Y = A·B',or:'Y = A + B',not:'Y = A′',nand:'Y = (A·B)′',nor:'Y = (A + B)′',xor:'Y = A ⊕ B = A′B + AB′',xnor:'Y = (A ⊕ B)′ = AB + A′B′'};
+  const LIFE={and:'<b>두 입력이 모두 1일 때만 1.</b> 생활 속 예: 열쇠 두 개를 모두 꽂아야 열리는 금고, 안전띠를 매고 브레이크를 밟아야 걸리는 시동.',or:'<b>하나라도 1이면 1.</b> 생활 속 예: 현관과 뒷문 중 어느 초인종을 눌러도 울리는 벨.',not:'<b>입력을 뒤집습니다.</b> 생활 속 예: 냉장고 문이 닫히면(1) 안쪽 전등이 꺼짐(0).',nand:'<b>AND의 반대.</b> NAND만으로 다른 모든 게이트를 만들 수 있어 반도체 칩·SSD 메모리의 기본 블록으로 쓰입니다(아래 카드).',nor:'<b>OR의 반대.</b> 두 입력이 모두 0일 때만 1 — 모든 센서가 조용할 때만 켜지는 “이상 없음” 표시등.',xor:'<b>두 입력이 다를 때만 1.</b> 생활 속 예: 계단 위·아래 어느 스위치를 눌러도 전등이 바뀌는 2로 스위치. 가산기의 합(11.5)도 XOR입니다.',xnor:'<b>두 입력이 같을 때 1.</b> 두 비트가 같은지 비교하는 회로 — 비밀번호 비교, AI 칩의 곱셈(11.6)에 쓰입니다.'};
+  function draw(){const one=g==='not',y=one?F.not(A):F[g](A,B);$('#e1B').hidden=one;
+    const s=$('#e1svg');s.innerHTML='';const wire=(x1,y1,x2,y2,on)=>s.appendChild(sv('line',{x1,y1,x2,y2,stroke:on?'#e08a00':'#b8c3cd','stroke-width':on?4:2.5}));
+    const gx=130,gy=40,gw=80,gh=80;if(one)wire(50,80,gx,80,A);else{wire(50,60,gx+inOff(g)*1.6,60,A);wire(50,100,gx+inOff(g)*1.6,100,B)}
+    gateShape(s,g,gx,gy,gw,gh,y);wire(gx+gw,80,262,80,y);
+    s.appendChild(sv('circle',{cx:278,cy:80,r:16,fill:y?'#ffd43b':'#eef2f6',stroke:y?'#e08a00':'#9aa6b2','stroke-width':2.5}));
+    s.appendChild(sv('text',{x:278,y:118,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#1d2733'},'Y = '+y));
+    [['A',60,A]].concat(one?[]:[['B',100,B]]).forEach(([n,yy,v])=>{s.appendChild(sv('text',{x:20,y:(one?80:yy)+5,'font-size':15,'font-weight':700,fill:'#1d2733'},`${n}=${v}`))});
+    s.appendChild(sv('text',{x:170,y:145,'text-anchor':'middle','font-size':13,fill:'#5d6b7a'},GNAME[g]+' 게이트'));
+    $('#e1tbl').innerHTML=`<div class="fx">${EX[g]}</div>`+ttHTML(one?['A']:['A','B'],[{name:'Y',f:e=>one?F.not(e.A):F[g](e.A,e.B)}],one?A:A*2+B,{cls:'mini'});
+    $('#e1life').innerHTML=LIFE[g];
+    const w=$('#e1sw');w.innerHTML='';const L=(x1,y1,x2,y2,on)=>w.appendChild(sv('line',{x1,y1,x2,y2,stroke:on?'#e08a00':'#5d6b7a','stroke-width':on?3:2}));
+    const sw=(x,yy,closed,lab)=>{w.appendChild(sv('circle',{cx:x,cy:yy,r:3,fill:'#1d2733'}));w.appendChild(sv('circle',{cx:x+34,cy:yy,r:3,fill:'#1d2733'}));
+      w.appendChild(sv('line',{x1:x,y1:yy,x2:closed?x+34:x+30,y2:closed?yy:yy-16,stroke:'#1d2733','stroke-width':3,'stroke-linecap':'round'}));w.appendChild(sv('text',{x:x+17,y:yy-20,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1d2733'},lab))};
+    const lamp=on=>{w.appendChild(sv('circle',{cx:290,cy:75,r:14,fill:on?'#ffd43b':'#eef2f6',stroke:on?'#e08a00':'#9aa6b2','stroke-width':2}));w.appendChild(sv('text',{x:290,y:108,'text-anchor':'middle','font-size':11,fill:'#5d6b7a'},'램프'))};
+    const bat=()=>{w.appendChild(sv('line',{x1:20,y1:62,x2:20,y2:88,stroke:'#1d2733','stroke-width':3}));w.appendChild(sv('line',{x1:28,y1:68,x2:28,y2:82,stroke:'#1d2733','stroke-width':3}));w.appendChild(sv('text',{x:24,y:108,'text-anchor':'middle','font-size':11,fill:'#5d6b7a'},'전지'))};
+    if(g==='and'){bat();L(28,75,28,30,y);L(28,30,90,30,y);sw(90,30,A,'A');L(124,30,170,30,y);sw(170,30,B,'B');L(204,30,290,30,y);L(290,30,290,61,y);L(290,89,290,130,y);L(290,130,20,130,y);L(20,130,20,88,y);
+      w.appendChild(sv('text',{x:165,y:148,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},'직렬 연결: A와 B가 모두 닫혀야 불이 켜짐'))}
+    else if(g==='or'){bat();L(28,75,60,75,y);L(60,40,60,110,y);sw(110,40,A,'A');sw(110,110,B,'B');L(60,40,110,40,A);L(60,110,110,110,B);L(144,40,200,40,A);L(144,110,200,110,B);L(200,40,200,110,y);L(200,75,276,75,y);L(304,75,316,75,y);L(316,75,316,140,y);L(316,140,20,140,y);L(20,140,20,88,y);
+      w.appendChild(sv('text',{x:165,y:22,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},'병렬 연결: A나 B 중 하나만 닫혀도 불이 켜짐'))}
+    else if(g==='not'){bat();L(28,75,28,30,y);L(28,30,150,30,y);sw(150,30,1-A,'접점');L(184,30,290,30,y);L(290,30,290,61,y);L(290,89,290,130,y);L(290,130,20,130,y);L(20,130,20,88,y);
+      w.appendChild(sv('rect',{x:150,y:58,width:34,height:30,rx:4,fill:A?'#fff5dd':'#fff',stroke:'#1d2733'}));w.appendChild(sv('text',{x:167,y:78,'text-anchor':'middle','font-size':11,fill:'#1d2733'},'코일'));
+      w.appendChild(sv('text',{x:167,y:110,'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},`A = ${A}: ${A?'코일이 접점을 떼어 내 꺼짐':'접점이 붙어 있어 켜짐'}`))}
+    else lamp(y),w.appendChild(sv('text',{x:20,y:60,'font-size':13,fill:'#5d6b7a'},`${GNAME[g]}는 기본 게이트를 조합해 만듭니다:`)),w.appendChild(sv('text',{x:20,y:84,'font-size':14,'font-weight':700,fill:'#1d2733'},EX[g]))}
+  tgBtn($('#e1A'),()=>A,v=>A=v,v=>`A = ${v}`,draw);tgBtn($('#e1B'),()=>B,v=>B=v,v=>`B = ${v}`,draw);segInit('e1g',v=>{g=v;draw()});draw()})();
+
+/* ========== 11.4 (B) NAND completeness / De Morgan ========== */
+(()=>{const V=n=>({t:'v',n}),NAND=(...k)=>({t:'nand',k}),NOR=(...k)=>({t:'nor',k});const x=V('x'),y=V('y');
+  const S={not:{L:parse("x'"),R:NAND(x,x),lt:'NOT 게이트: x′',rt:'NAND 하나: (x·x)′ = x′',vs:['x']},
+    and:{L:parse('xy'),R:NAND(NAND(x,y),NAND(x,y)),lt:'AND 게이트: xy',rt:'NAND 2단: ((xy)′)′ = xy',vs:['x','y']},
+    or:{L:parse('x+y'),R:NAND(NAND(x,x),NAND(y,y)),lt:'OR 게이트: x + y',rt:'NAND 3개: (x′·y′)′ = x + y',vs:['x','y']},
+    dm1:{L:NAND(x,y),R:parse("x'+y'"),lt:'NAND 게이트: (xy)′',rt:'입력을 뒤집은 OR: x′ + y′',vs:['x','y']},
+    dm2:{L:NOR(x,y),R:parse("x'y'"),lt:'NOR 게이트: (x + y)′',rt:'입력을 뒤집은 AND: x′y′',vs:['x','y']}};
+  let k='not';const env={x:0,y:0};
+  function draw(){const s=S[k];toggles($('#e2vars'),s.vs,env,draw);$('#e2Lt').textContent=s.lt;$('#e2Rt').textContent=s.rt;
+    const a=circuit($('#e2L'),s.L,env,{col:80}),b=circuit($('#e2R'),s.R,env,{col:80});let same=true;for(let m=0;m<1<<s.vs.length;m++){const e=envOf(s.vs,m);if(ev(s.L,e)!==ev(s.R,e))same=false}
+    $('#e2out').innerHTML=`지금 입력: 왼쪽 = ${a.out}, 오른쪽 = ${b.out} ${a.out===b.out?'✓':'✗'} · 모든 입력 조합(${1<<s.vs.length}가지)에서 ${same?'<b>항상 같음</b> → 같은 회로입니다.':'다름'}${k==='dm1'||k==='dm2'?' (드 모르간의 법칙)':' — NAND 하나로 AND·OR·NOT을 모두 만들 수 있습니다(완전성).'}`}
+  segInit('e2s',v=>{k=v;draw()});draw()})();
+
+/* ========== 11.4 (C) expression → circuit ========== */
+(()=>{let ast=null,vs=[],env={};
+  function load(s){if(s!=null)$('#e3in').value=pretty(s);try{ast=parse($('#e3in').value);vs=sortV(varsOf(ast));vs.forEach(v=>{if(env[v]==null)env[v]=0})}catch(e){ast=null;$('#e3out').innerHTML=errBox(e.message);$('#e3c').innerHTML='';$('#e3c2').innerHTML='';$('#e3vars').innerHTML='';return}draw()}
+  function draw(){if(!ast)return;toggles($('#e3vars'),vs,env,draw);const r=circuit($('#e3c'),ast,env);let t=`입력 ${vs.map(v=>`${v}=${env[v]}`).join(', ')} → 출력 f = <b>${r.out}</b><br>이 회로: ${gateSummary(r)}`;
+    const cmp=$('#e3cmp').checked&&vs.length&&vs.length<=4;$('#e3cmpbox').hidden=!cmp;
+    if(cmp){const ones=[...Array(1<<vs.length).keys()].filter(m=>ev(ast,envOf(vs,m)));const q=qm(vs.length,ones),sop=sopOf(q.cover,vs);$('#e3c2t').innerHTML=`카노우맵으로 간소화한 식: <b>f = ${sop}</b>`;
+      if(sop==='0'||sop==='1'){$('#e3c2').innerHTML='';$('#e3c2').setAttribute('width',10);$('#e3c2').setAttribute('height',10);t+=`<br>간소화하면 f = <b>${sop}</b>: 입력과 상관없이 항상 ${sop}이므로 게이트가 하나도 필요 없습니다.`}
+      else{const r2=circuit($('#e3c2'),parse(sop),env);t+=`<br>간소화한 회로: ${gateSummary(r2)} · 출력 ${r2.out} ${r2.out===r.out?'(같음 ✓)':''}`;if(r2.gates<r.gates)t+=`<br><b>게이트가 ${r.gates-r2.gates}개 줄었습니다.</b> 회로를 만들기 전에 식을 먼저 간소화하는 이유입니다.`}}
+    $('#e3out').innerHTML=t}
+  $$('[data-e3]').forEach(b=>b.onclick=()=>load(b.dataset.e3));$('#e3go').onclick=()=>load();$('#e3in').onkeydown=e=>{if(e.key==='Enter')load()};$('#e3cmp').onchange=draw;load()})();
+
+/* ========== 11.4 (D) example 11-17 derivation ========== */
+(()=>{const d=Deriv($('#e4box'),$('#e4st'),[["x'y(x+y')",''],["x'yx+x'yy'",'분배 법칙'],["(x'x)y+x'(yy')",'교환·결합 법칙'],["0·y+x'·0",'역 법칙'],['0+0','우등 법칙'],['0','멱등 법칙']],'f(x, y) = <b>0</b>: 어떤 입력을 넣어도 램프가 켜지지 않는 회로입니다. 첫 AND는 x′y, OR는 x + y′이고, 둘을 동시에 1로 만들 수 없기 때문입니다.')})();
+
+/* ========== 11.5 (A) microwave ========== */
+(()=>{const s={x:0,y:0,z:0},A=parse('xyz'),LB={x:'문 닫힘',y:'타이머',z:'시작'};
+  function draw(){const on=ev(A,s),w=$('#f1mw');w.innerHTML='';
+    w.appendChild(sv('rect',{x:20,y:20,width:260,height:150,rx:14,fill:'#e9eef2',stroke:'#5d6b7a','stroke-width':2}));
+    w.appendChild(sv('rect',{x:34,y:34,width:168,height:122,rx:8,fill:on?'#ffe08a':'#33414d',stroke:'#1d2733','stroke-width':2}));
+    const pl=sv('g',{class:on?'spin':''});pl.appendChild(sv('ellipse',{cx:118,cy:128,rx:56,ry:12,fill:on?'#fff3c4':'#56636e'}));pl.appendChild(sv('rect',{x:100,y:104,width:36,height:22,rx:5,fill:on?'#e08a00':'#7d8994'}));w.appendChild(pl);
+    if(!s.x)w.appendChild(sv('rect',{x:34,y:34,width:30,height:122,fill:'#5d6b7a',opacity:.6}));
+    w.appendChild(sv('rect',{x:214,y:40,width:56,height:22,rx:4,fill:'#1d2733'}));w.appendChild(sv('text',{x:242,y:56,'text-anchor':'middle','font-size':13,'font-family':'monospace',fill:s.y?'#5cff9d':'#556'},s.y?(on?'0:59':'1:00'):'-:--'));
+    w.appendChild(sv('circle',{cx:242,cy:96,r:14,fill:s.z?'#18a957':'#cfd8df',stroke:'#1d2733'}));w.appendChild(sv('text',{x:242,y:126,'text-anchor':'middle','font-size':11,fill:'#1d2733'},'시작'));
+    w.appendChild(sv('text',{x:150,y:186,'text-anchor':'middle','font-size':13,'font-weight':700,fill:on?'#e08a00':'#5d6b7a'},on?'작동 중!':'대기'));
+    const r=circuit($('#f1c'),A,s,{labels:LB,x0:66,outLabel:'작동'});
+    const miss=['x','y','z'].filter(k=>!s[k]).map(k=>({x:'문이 닫혀야',y:'타이머를 맞춰야',z:'시작 버튼을 눌러야'})[k]);
+    $('#f1out').innerHTML=on?'세 입력이 모두 1 → AND 게이트 출력 1 → <b>전자레인지가 작동합니다.</b>':`아직 작동하지 않습니다: ${miss.join(', ')} 합니다. (AND는 하나라도 0이면 0)`;
+    tgs()}
+  function tgs(){tgBtn($('#f1x'),()=>s.x,v=>s.x=v,v=>`x 문 닫힘: ${v?'예':'아니오'}`,draw);tgBtn($('#f1y'),()=>s.y,v=>s.y=v,v=>`y 타이머 설정: ${v?'예':'아니오'}`,draw);tgBtn($('#f1z'),()=>s.z,v=>s.z=v,v=>`z 시작 버튼: ${v?'누름':'안 누름'}`,draw)}
+  draw()})();
+
+/* ========== 11.5 (B) voting ========== */
+(()=>{const s={x:1,y:0,z:1},A=parse('xy+xz+yz'),NM={x:'위원 x',y:'위원 y',z:'위원 z'};
+  function draw(){$('#f2v').innerHTML=['x','y','z'].map(k=>`<button class="voter ${s[k]?'yes':'no'}" data-k="${k}"><b>${NM[k]}</b><span>${s[k]?'찬성 (1)':'반대 (0)'}</span></button>`).join('');
+    const r=circuit($('#f2c'),A,s,{outLabel:'통과'}),n=s.x+s.y+s.z;
+    $('#f2res').className='verdict-box '+(r.out?'ok':'no');$('#f2res').innerHTML=`찬성 ${n}명 → <b>${r.out?'통과':'부결'}</b>`;
+    $('#f2tbl').innerHTML=ttHTML(['x','y','z'],[{name:'xy+xz+yz',f:e=>ev(A,e)}],s.x*4+s.y*2+s.z,{cls:'mini'})+'<p class="note">1이 나오는 행(011, 101, 110, 111)을 카노우맵으로 묶으면 xy + xz + yz가 나옵니다(11.3 실험실에서 확인해 보세요).</p>'}
+  $('#f2v').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;s[b.dataset.k]^=1;draw()};draw()})();
+
+/* ========== 11.5 (C) full adder ========== */
+(()=>{const s={x:1,y:1,c:0},S=parse('(x⊕y)⊕c'),Cc=parse('xy+c(x⊕y)');
+  function draw(){const a=circuit($('#f3s'),S,s,{outLabel:'S'}),b=circuit($('#f3cc'),Cc,s,{outLabel:'C'});
+    $('#f3out').innerHTML=`${s.x} + ${s.y} + ${s.c} = <b>${s.x+s.y+s.c}</b> → 이진수 <span class="big">${b.out}${a.out}</span><sub>(2)</sub> (C = ${b.out}, S = ${a.out})<br><span class="note">S는 1의 개수가 홀수일 때 1(XOR), C는 둘 이상이 1일 때 1 — 전자투표기와 같은 다수결 회로입니다.</span>`;
+    $('#f3tbl').innerHTML=ttHTML(['x','y','c'],[{name:'C',f:e=>ev(Cc,e)},{name:'S',f:e=>ev(S,e)}],s.x*4+s.y*2+s.c,{cls:'mini'})}
+  tgBtn($('#f3x'),()=>s.x,v=>s.x=v,v=>`x = ${v}`,draw);tgBtn($('#f3y'),()=>s.y,v=>s.y=v,v=>`y = ${v}`,draw);tgBtn($('#f3c'),()=>s.c,v=>s.c=v,v=>`c (올림 입력) = ${v}`,draw);draw()})();
+
+/* ========== 11.5 (D) 4-bit ripple adder ========== */
+(()=>{let a=[0,1,1,0],b=[0,1,1,1];// MSB first: 6 + 7
+  const bits=(id,arr)=>{$('#'+id).innerHTML=arr.map((v,i)=>`<button class="bit${v?' on':''}" data-i="${i}">${v}</button>`).join('')};
+  function draw(){bits('f4a',a);bits('f4b',b);const A=parseInt(a.join(''),2),B=parseInt(b.join(''),2);$('#f4ad').textContent='= '+A;$('#f4bd').textContent='= '+B;
+    const svg=$('#f4svg');svg.innerHTML='';let c=0;const sum=[0,0,0,0],cs=[];for(let i=3;i>=0;i--){const t=a[i]+b[i]+c;sum[i]=t&1;cs[i]=c;c=t>>1}
+    for(let i=0;i<4;i++){const x=440-i*130,bi=3-i;const on=a[bi]+b[bi]+cs[bi]>=2;
+      svg.appendChild(sv('rect',{x,y:60,width:90,height:62,rx:10,fill:'#e3f4fb',stroke:'#1597c9','stroke-width':2}));svg.appendChild(sv('text',{x:x+45,y:96,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#1d2733'},'전가산기'));
+      svg.appendChild(sv('text',{x:x+45,y:30,'text-anchor':'middle','font-size':13,fill:'#1d2733'},`a${bi}=${a[bi]}  b${bi}=${b[bi]}`));svg.appendChild(sv('line',{x1:x+30,y1:38,x2:x+30,y2:58,stroke:'#5d6b7a','stroke-width':2}));svg.appendChild(sv('line',{x1:x+60,y1:38,x2:x+60,y2:58,stroke:'#5d6b7a','stroke-width':2}));
+      svg.appendChild(sv('line',{x1:x+45,y1:122,x2:x+45,y2:146,stroke:sum[bi]?'#e08a00':'#b8c3cd','stroke-width':3}));svg.appendChild(sv('text',{x:x+45,y:168,'text-anchor':'middle','font-size':16,'font-weight':700,fill:sum[bi]?'#e08a00':'#1d2733'},`s${bi}=${sum[bi]}`));
+      svg.appendChild(sv('line',{x1:x,y1:91,x2:x-38,y2:91,stroke:on?'#e08a00':'#b8c3cd','stroke-width':3}));svg.appendChild(sv('text',{x:x-20,y:84,'text-anchor':'middle','font-size':11,fill:'#5d6b7a'},'올림 '+(on?1:0)))}
+    svg.appendChild(sv('text',{x:20,y:96,'font-size':15,'font-weight':700,fill:c?'#e08a00':'#9aa6b2'},`C=${c}`));
+    const R=A+B;$('#f4out').innerHTML=`${a.join('')}<sub>(2)</sub> + ${b.join('')}<sub>(2)</sub> = <b>${c}${sum.join('')}</b><sub>(2)</sub> = <span class="big">${R}</span> &nbsp;(10진수 ${A} + ${B} = ${R} ✓)${c?' — 맨 왼쪽 자리올림 C까지 5비트가 필요합니다.':''}`}
+  $('#f4a').onclick=e=>{const t=e.target.closest('[data-i]');if(t){a[+t.dataset.i]^=1;draw()}};$('#f4b').onclick=e=>{const t=e.target.closest('[data-i]');if(t){b[+t.dataset.i]^=1;draw()}};draw()})();
+
+/* ========== 11.6 (A) perceptron ========== */
+(()=>{const TG={and:[0,0,0,1],or:[0,1,1,1],nand:[1,1,1,0],nor:[1,0,0,0],xor:[0,1,1,0]},NAMES={'0001':'AND','0111':'OR','1110':'NAND','1000':'NOR','0110':'XOR','1001':'XNOR','0011':'x₁ 그대로','0101':'x₂ 그대로','1100':'NOT x₁','1010':'NOT x₂','0000':'항상 0','1111':'항상 1','0010':'x₁·x₂′','0100':'x₁′·x₂','1011':'x₁ + x₂′','1101':'x₁′ + x₂'};
+  const P=[[0,0],[0,1],[1,0],[1,1]];let tg='and',timer=null;const W=()=>[+$('#g1w1').value,+$('#g1w2').value,+$('#g1b').value];
+  const out=(w,p)=>w[0]*p[0]+w[1]*p[1]+w[2]>0?1:0;
+  function draw(msg){const w=W();['g1w1','g1w2','g1b'].forEach((id,k)=>$('#'+id+'v').textContent=w[k].toFixed(1));const t=TG[tg],o=P.map(p=>out(w,p)),ok=o.every((v,k)=>v===t[k]);
+    const s=$('#g1plot');s.innerHTML='';const X=x=>20+(x+0.5)/2*260,Y=y=>280-(y+0.5)/2*260;
+    for(let i=0;i<26;i++)for(let j=0;j<26;j++){const x=-0.5+(i+0.5)*2/26,y=-0.5+(j+0.5)*2/26;if(w[0]*x+w[1]*y+w[2]>0)s.appendChild(sv('rect',{x:X(x)-5,y:Y(y)-5,width:10.2,height:10.2,fill:'#1597c9',opacity:.13}))}
+    s.appendChild(sv('rect',{x:20,y:20,width:260,height:260,fill:'none',stroke:'#c9d4de'}));
+    const pts=[];if(Math.abs(w[1])>1e-9){for(const x of[-0.5,1.5])pts.push([x,-(w[0]*x+w[2])/w[1]])}else if(Math.abs(w[0])>1e-9){const x=-w[2]/w[0];pts.push([x,-0.5],[x,1.5])}
+    const cp=sv('clipPath',{id:'g1clip'});cp.appendChild(sv('rect',{x:20,y:20,width:260,height:260}));s.appendChild(cp);
+    if(pts.length)s.appendChild(sv('line',{x1:X(pts[0][0]),y1:Y(pts[0][1]),x2:X(pts[1][0]),y2:Y(pts[1][1]),stroke:'#e08a00','stroke-width':3,'clip-path':'url(#g1clip)'}));
+    P.forEach((p,k)=>{s.appendChild(sv('circle',{cx:X(p[0]),cy:Y(p[1]),r:13,fill:t[k]?'#1d2733':'#fff',stroke:o[k]===t[k]?'#18a957':'#e2574c','stroke-width':4}));s.appendChild(sv('text',{x:X(p[0]),y:Y(p[1])+(p[1]?-20:30),'text-anchor':'middle','font-size':12,fill:'#5d6b7a'},`(${p[0]},${p[1]})`))});
+    s.appendChild(sv('text',{x:150,y:296,'text-anchor':'middle','font-size':11,fill:'#5d6b7a'},'x₁ →'));s.appendChild(sv('text',{x:8,y:150,'font-size':11,fill:'#5d6b7a'},'x₂'));
+    $('#g1tbl').innerHTML=`<table class="t tt mini"><tr><th>x₁</th><th>x₂</th><th>w₁x₁+w₂x₂+b</th><th>출력</th><th class="fcol">목표 ${tg.toUpperCase()}</th><th></th></tr>${P.map((p,k)=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${(w[0]*p[0]+w[1]*p[1]+w[2]).toFixed(1)}</td><td class="${o[k]?'one':''}">${o[k]}</td><td class="fcol ${t[k]?'one':''}">${t[k]}</td><td>${o[k]===t[k]?'<b class="okc">✓</b>':'<b class="bad">✗</b>'}</td></tr>`).join('')}</table>`;
+    $('#g1out').innerHTML=(msg?msg+'<br>':'')+`지금 퍼셉트론이 하는 일: <b>${NAMES[o.join('')]}</b> ${ok?`→ 목표 ${tg.toUpperCase()} 게이트 <b class="okc">성공!</b>`:`→ 목표와 ${o.filter((v,k)=>v!==t[k]).length}곳이 다릅니다.`}<br><span class="note">파란 영역 = 출력 1, 주황 선 = 경계(w₁x₁ + w₂x₂ + b = 0). 테두리 초록 = 맞음, 빨강 = 틀림.</span>`;
+    $('#g1xor').hidden=tg!=='xor'}
+  function learn(){if(timer){clearInterval(timer);timer=null;$('#g1learn').textContent='자동 학습';return}let ep=0;$('#g1learn').textContent='⏸ 멈춤';const eta=0.1;
+    timer=setInterval(()=>{ep++;let w=W(),err=0;P.forEach((p,k)=>{const d=TG[tg][k]-out(w,p);if(d){err++;w=[w[0]+eta*d*p[0],w[1]+eta*d*p[1],w[2]+eta*d]}});
+      ['g1w1','g1w2','g1b'].forEach((id,k)=>$('#'+id).value=Math.round(w[k]*10)/10);const done=!err;
+      draw(`에포크 ${ep}: 틀린 점 ${err}개 → 틀린 만큼 가중치를 조금씩 고쳤습니다 (w ← w + 0.1 × (목표 − 출력) × x).${done?' <b>학습 완료!</b>':''}${!done&&ep>=30?' <b class="bad">30번 반복해도 끝나지 않습니다.</b>':''}`);
+      if(done||ep>=30){clearInterval(timer);timer=null;$('#g1learn').textContent='자동 학습'}},350)}
+  $('#g1xor').innerHTML=`<b>XOR는 직선 하나로 나눌 수 없습니다.</b> (0,1)과 (1,0)은 ●, (0,0)과 (1,1)은 ○라서 어떤 직선을 그어도 한쪽이 섞입니다. 해결책은 <b>층을 하나 더 쌓는 것</b>입니다.<br>
+    <table class="t tt mini" style="margin-top:6px"><tr><th>x₁</th><th>x₂</th><th>h₁ = OR<br><small>(1, 1, −0.5)</small></th><th>h₂ = NAND<br><small>(−1, −1, 1.5)</small></th><th class="fcol">y = AND(h₁, h₂)<br><small>(1, 1, −1.5)</small></th></tr>${P.map(p=>{const h1=p[0]+p[1]-0.5>0?1:0,h2=-p[0]-p[1]+1.5>0?1:0,yy=h1+h2-1.5>0?1:0;return `<tr><td>${p[0]}</td><td>${p[1]}</td><td>${h1}</td><td>${h2}</td><td class="fcol ${yy?'one':''}">${yy}</td></tr>`}).join('')}</table>
+    이 두 층짜리 신경망은 XOR를 정확히 계산합니다. 층을 깊게 쌓아 복잡한 문제를 푸는 것이 <b>딥러닝</b>의 출발점입니다.`;
+  ['g1w1','g1w2','g1b'].forEach(id=>$('#'+id).oninput=()=>draw());$('#g1learn').onclick=learn;$('#g1reset').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('#g1learn').textContent='자동 학습'}[['g1w1',0.3],['g1w2',-0.4],['g1b',0.2]].forEach(([id,v])=>$('#'+id).value=v);draw()};
+  segInit('g1t',v=>{tg=v;draw()});draw()})();
+
+/* ========== 11.6 (B) XNOR-popcount ========== */
+(()=>{let a=[1,0,1,1,0,1,0,0],w=[1,1,0,1,0,0,1,0];const pm=v=>v?'+1':'−1';
+  function draw(){const x=a.map((v,i)=>1-(v^w[i])),P=x.reduce((s,v)=>s+v,0),dot=a.reduce((s,v,i)=>s+(v?1:-1)*(w[i]?1:-1),0);
+    const row=(id,arr,clk)=>$('#'+id).innerHTML=arr.map((v,i)=>`<button class="bit${v?' on':''}${clk?'':' ro'}" data-i="${i}"><b>${v}</b><small>${pm(v)}</small></button>`).join('');
+    row('g2a',a,1);row('g2w',w,1);row('g2x',x,0);
+    $('#g2out').innerHTML=`XNOR 결과에서 1의 개수 P = <b>${P}</b> → 내적 = 2P − 8 = 2·${P} − 8 = <span class="big">${2*P-8}</span><br>
+      확인: (±1) 곱셈으로 직접 계산 ${a.map((v,i)=>`(${pm(v)})(${pm(w[i])})`).join(' + ')} = <b>${dot}</b> ${dot===2*P-8?'✓':''}<br>
+      <span class="note">곱셈기 8개 대신 XNOR 게이트 8개와 1의 개수를 세는 회로만으로 같은 값을 얻습니다. 스마트폰·IoT 기기의 작은 AI 칩이 전기를 아끼는 방법 중 하나입니다.</span>`}
+  $('#g2a').onclick=e=>{const t=e.target.closest('[data-i]');if(t){a[+t.dataset.i]^=1;draw()}};$('#g2w').onclick=e=>{const t=e.target.closest('[data-i]');if(t){w[+t.dataset.i]^=1;draw()}};
+  $('#g2rand').onclick=()=>{a=a.map(()=>Math.random()<.5?1:0);w=w.map(()=>Math.random()<.5?1:0);draw()};draw()})();
+
+/* ========== 11.7 (A) seven-segment decoder ========== */
+(()=>{const SEG=[[0,2,3,5,6,7,8,9],[0,1,2,3,4,7,8,9],[0,1,3,4,5,6,7,8,9],[0,2,3,5,6,8,9],[0,2,6,8],[0,4,5,6,8,9],[2,3,4,5,6,8,9]],SN='abcdefg';
+  const GEO=[[35,12,90,18],[127,32,18,80],[127,122,18,80],[35,202,90,18],[15,122,18,80],[15,32,18,80],[35,107,90,18]];let bits=[0,1,0,1],sel=0;const NM=['x','y','z','w'];
+  function draw(){const n=parseInt(bits.join(''),2);$('#h1b').innerHTML=bits.map((v,i)=>`<button class="bit${v?' on':''}" data-i="${i}"><b>${v}</b><small>${NM[i]}</small></button>`).join('');$('#h1d').textContent=`= ${n}${n>9?' (표시 안 함)':''}`;
+    const s=$('#h1seg');s.innerHTML='';s.appendChild(sv('rect',{x:0,y:0,width:160,height:230,rx:14,fill:'#1d2733'}));
+    GEO.forEach(([x,y,w,h],k)=>{const on=n<=9&&SEG[k].includes(n);s.appendChild(sv('rect',{x,y,width:w,height:h,rx:8,fill:on?'#ff5b4d':'#3b4a56',stroke:k===sel?'#ffd43b':'none','stroke-width':3}));s.appendChild(sv('text',{x:x+w/2,y:y+h/2+4,'text-anchor':'middle','font-size':11,fill:on?'#fff':'#8796a3'},SN[k]))});
+    const vals=Array(16).fill(0);SEG[sel].forEach(m=>vals[m]=1);for(let m=10;m<16;m++)vals[m]='d';const q=qm(4,SEG[sel],[10,11,12,13,14,15]),sop=sopOf(q.cover,NM);
+    kmapDraw($('#h1km'),4,vals,q.cover,{mark:n});const on=n<=9&&SEG[sel].includes(n);
+    $('#h1out').innerHTML=`막대 <b>${SN[sel]}</b>가 켜지는 숫자: ${SEG[sel].join(', ')} → 카노우맵(d는 필요하면 1로 써도 되는 칸)으로 간소화하면<br><span class="big">${SN[sel]} = ${sop}</span><br>지금 입력 ${bits.join('')} (= ${n}) → ${n>9?'숫자가 아니라 표시하지 않습니다.':`막대 ${SN[sel]} ${on?'<b>켜짐 (1)</b>':'꺼짐 (0)'}`} (노란 테두리 칸)<br><span class="note">시계·전자레인지·엘리베이터의 숫자 표시창에는 이런 부울 함수 7개를 계산하는 회로가 들어 있습니다.</span>`}
+  $('#h1b').onclick=e=>{const t=e.target.closest('[data-i]');if(t){bits[+t.dataset.i]^=1;draw()}};segInit('h1sel',v=>{sel=+v;draw()});draw()})();
+
+/* ========== 11.7 (B) Boolean search ========== */
+(()=>{const ITEMS=[['노트북 A',1,1,0,0],['노트북 B',1,0,1,0],['노트북 C',0,1,1,1],['노트북 D',0,0,1,1],['노트북 E',1,1,1,0],['노트북 F',0,1,0,0],['노트북 G',1,0,1,1],['노트북 H',0,0,0,1],['노트북 I',1,1,0,1],['노트북 J',0,1,1,0]];const K=['l','s','r','g'],KN={l:'가벼움',s:'학생 할인',r:'램 16GB',g:'그래픽카드'};
+  function run(q){if(q!=null)$('#h2q').value=pretty(q);let a;try{a=parse($('#h2q').value);const bad=[...varsOf(a)].filter(v=>!K.includes(v));if(bad.length)throw new Error(`쓸 수 있는 변수는 l, s, r, g입니다 (“${bad.join(', ')}”는 없음)`)}catch(e){$('#h2list').innerHTML='';$('#h2out').innerHTML=errBox(e.message);return}
+    const hits=ITEMS.map(it=>ev(a,{l:it[1],s:it[2],r:it[3],g:it[4]}));
+    $('#h2list').innerHTML=`<table class="t tt"><tr><th>제품</th>${K.map(k=>`<th>${k}<br><small>${KN[k]}</small></th>`).join('')}<th class="fcol">${str(a)}</th></tr>${ITEMS.map((it,i)=>`<tr class="${hits[i]?'hitrow':''}"><td>${it[0]}</td>${it.slice(1).map(v=>`<td>${v?'✓':'·'}</td>`).join('')}<td class="fcol ${hits[i]?'one':''}">${hits[i]}</td></tr>`).join('')}</table>`;
+    const n=hits.filter(x=>x).length;$('#h2out').innerHTML=`조건 <b>${str(a)}</b>에 맞는 제품 <b>${n}개</b>: ${ITEMS.filter((_,i)=>hits[i]).map(it=>it[0]).join(', ')||'없음'}<br><span class="note">검색 엔진·쇼핑몰 필터·AI 추천 시스템은 수많은 항목마다 이런 부울 함수를 계산해 결과를 골라냅니다. ·(그리고)는 결과를 좁히고, +(또는)는 넓히고, ′(제외)는 뒤집습니다.</span>`}
+  $$('[data-h2]').forEach(b=>b.onclick=()=>run(b.dataset.h2));$('#h2go').onclick=()=>run();$('#h2q').onkeydown=e=>{if(e.key==='Enter')run()};run()})();
+
+/* ========== quizzes ========== */
+const QUIZ={m1:['(1·0 + 0·1)′ + 0′·0′ 의 값은?','1','예제 11-1 (4): 괄호 안 0 → (0)′ = 1'],m2:['변수가 3개인 부울 함수의 최소항은 몇 개?','8','2의 3제곱'],
+  m3:["f = x′y + xy를 카노우맵으로 간소화하면? (예: x')","y",'예제 11-9 (1): x와 관계없이 y = 1'],m4:['NAND 게이트에 A = 1, B = 1을 넣으면 출력은?','0','AND 결과 1을 뒤집기'],
+  m5:['전자투표기에서 x = 1, y = 0, z = 1이면 출력은?','1','찬성 2명'],m6:['퍼셉트론 하나(직선 하나)로는 만들 수 없는 게이트는? (영문)','xor','(0,1),(1,0)과 (0,0),(1,1)을 나누는 직선이 없음'],
+  m7:['4비트 입력으로 만들 수 있는 0/1 조합의 수는?','16','2의 4제곱']};
+const parseAns=s=>{s=String(s).trim().toLowerCase().replace(/\s/g,'').replace(/[′’`]/g,"'");const v=Number(s);return s!==''&&!isNaN(v)?v:s};
+$$('.quiz').forEach(el=>{const[q,a,hint]=QUIZ[el.dataset.q];el.innerHTML=`<div class="q">✏️ 확인 문제: ${q}</div><input placeholder="답 입력" aria-label="답"> <button class="btn pri">확인</button> <button class="btn">힌트</button><span class="res"></span>`;
+  const[ok,hb]=$$('button',el),inp=$('input',el),res=$('.res',el);const chk=()=>{const good=parseAns(inp.value)===parseAns(a);res.className='res '+(good?'ok':'no');res.textContent=good?'정답! 👍':'다시 생각해 보세요.'};
+  ok.onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()};hb.onclick=()=>{res.className='res';res.textContent='힌트: '+hint}});
+
+show(location.hash.slice(1)||'m1');
+
+</script>
+</body>
+</html>
